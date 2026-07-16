@@ -1,0 +1,3972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>Excel • Examination Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-900:#0A1338;
+    --navy-800:#0F1B4C;
+    --navy-700:#182A66;
+    --gold-500:#E3A730;
+    --gold-300:#F2CE72;
+    --gold-100:#FBEBC7;
+    --cream-50:#FAF6EC;
+    --ink:#0E1230;
+    --ink-soft:#5B6088;
+    --line:#E7E1D0;
+    --white:#FFFFFF;
+    --success:#2E9E5B;
+    --danger:#C0392B;
+    --radius-lg:22px;
+    --radius-md:16px;
+    --radius-sm:10px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    height:100%;
+    overflow:hidden;
+    overscroll-behavior:none;
+  }
+  body{
+    margin:0;
+    position:fixed;
+    inset:0;
+    width:100%;
+    font-family:'Inter', sans-serif;
+    background:var(--navy-900);
+    color:var(--ink);
+    overscroll-behavior-y:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ---------- App shell (phone-frame on wide screens) ---------- */
+  .app-shell{
+    max-width:480px;
+    margin:0 auto;
+    height:100%;
+    background:var(--cream-50);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    box-shadow:0 0 60px rgba(0,0,0,.35);
+  }
+  @media(min-width:481px){
+    body{ display:flex; align-items:flex-start; justify-content:center; padding:28px 0;}
+    .app-shell{ height:calc(100% - 56px); border-radius:36px; }
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:relative; z-index:40; flex:none;
+    padding:calc(16px + var(--safe-top)) 20px 14px;
+    background:linear-gradient(160deg, var(--navy-800), var(--navy-900) 70%);
+    color:var(--white);
+    border-radius:0 0 26px 26px;
+    animation:none !important;
+    transition:none !important;
+    transform:none !important;
+  }
+  .topbar-row{ display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(145deg, var(--gold-300), var(--gold-500));
+    display:flex; align-items:center; justify-content:center;
+    flex:none; overflow:hidden;
+  }
+  .brand-mark svg{ width:22px; height:22px; }
+  .brand-mark img{ width:100%; height:100%; object-fit:cover; border-radius:50%; }
+  .brand-text .eyebrow{
+    font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--gold-300); font-weight:600; margin:0 0 2px;
+  }
+  .brand-text h1{
+    font-family:'Sora', sans-serif; font-size:18px; font-weight:800;
+    margin:0; letter-spacing:.01em;
+  }
+  .bell-btn{
+    width:38px; height:38px; border-radius:50%;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
+    display:flex; align-items:center; justify-content:center; position:relative;
+    color:var(--white); cursor:pointer;
+  }
+  .bell-dot{
+    position:absolute; top:8px; right:9px; width:7px; height:7px; border-radius:50%;
+    background:var(--gold-500); border:1.5px solid var(--navy-900);
+  }
+  .search-row{
+    margin-top:14px; display:flex; gap:8px; align-items:center;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
+    border-radius:14px; padding:11px 14px;
+  }
+  .search-row input{
+    flex:1; background:none; border:none; outline:none; color:var(--white);
+    font-family:'Inter'; font-size:13.5px;
+  }
+  .search-row input::placeholder{ color:rgba(255,255,255,.55); }
+  .search-row svg{ flex:none; opacity:.7; }
+
+  /* ---------- Scroll area ---------- */
+  .views{
+    flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding-bottom:104px;
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    scrollbar-width:none; -ms-overflow-style:none;
+  }
+  .views::-webkit-scrollbar{ display:none; width:0; height:0; }
+  .view{ display:none; animation:fadein .28s ease; }
+  .view.active{ display:block; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .section{ padding:18px 20px 4px; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:12px;}
+  .section-head h2{ font-family:'Sora'; font-size:15.5px; font-weight:700; margin:0; color:var(--ink);}
+  .section-head .link{ font-size:12px; font-weight:600; color:var(--navy-700); cursor:pointer; }
+
+  /* ---------- Hero card ---------- */
+  .hero-card{
+    margin:16px 20px 6px;
+    padding:22px 20px 20px;
+    border-radius:var(--radius-lg);
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(227,167,48,.35), transparent 55%),
+      linear-gradient(150deg, var(--navy-800), green 55%, var(--navy-900));
+    color:var(--white);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(227,167,48,.16); border:1px solid rgba(242,206,114,.4);
+    color:var(--gold-300); font-size:10.5px; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; padding:5px 10px; border-radius:100px; margin-bottom:12px;
+  }
+  .hero-card h3{
+    font-family:'Sora'; font-size:21px; line-height:1.28; font-weight:700; margin:0 0 8px; max-width:90%;
+  }
+  .hero-card p{ font-size:12.5px; color:rgba(255,255,255,.72); margin:0 0 16px; max-width:86%; line-height:1.5;}
+  .hero-cta{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--gold-500); color:var(--navy-900); font-weight:700; font-size:13px;
+    padding:11px 18px; border-radius:12px; border:none; cursor:pointer;
+  }
+  .hero-stats{ display:flex; gap:18px; margin-top:18px; }
+  .hero-stat .num{ font-family:'Sora'; font-size:16px; font-weight:800; color:var(--gold-300);}
+  .hero-stat .lbl{ font-size:10px; color:rgba(255,255,255,.6); text-transform:uppercase; letter-spacing:.05em;}
+
+  /* ---------- Chips ---------- */
+  .chip-row{ display:flex; gap:8px; overflow-x:auto; padding:16px 20px 4px; scrollbar-width:none;}
+  .chip-row::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex:none; padding:9px 15px; border-radius:100px; font-size:12.5px; font-weight:600;
+    background:var(--white); border:1px solid var(--line); color:var(--ink-soft); cursor:pointer;
+    white-space:nowrap; transition:.15s;
+  }
+  .chip.active{ background:var(--navy-800); color:var(--white); border-color:var(--navy-800);}
+
+  /* ---------- Trust strip ---------- */
+  .trust-strip{ display:flex; gap:10px; padding:14px 20px 0; }
+  .trust-item{
+    flex:1; background:var(--white); border:1px solid var(--line); border-radius:var(--radius-sm);
+    padding:12px 8px; text-align:center;
+  }
+  .trust-item svg{ color:var(--navy-700); margin-bottom:6px;}
+  .trust-item .t{ font-size:10.5px; font-weight:700; color:var(--ink); line-height:1.25;}
+
+  /* ---------- Catalog cards ---------- */
+  .cat-grid{ display:flex; flex-direction:column; gap:10px; padding:4px 20px 8px;}
+  .cat-card{
+    display:flex; gap:13px; align-items:flex-start;
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius-md);
+    padding:13px; cursor:pointer; transition:.15s; position:relative;
+  }
+  .cat-card:active{ transform:scale(.985); }
+  .cat-icon{
+    flex:none; width:42px; height:42px; border-radius:12px;
+    background:var(--navy-800); color:var(--gold-300);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .cat-body{ flex:1; min-width:0; }
+  .cat-body .name{ font-size:13.5px; font-weight:700; color:var(--ink); margin:0 0 3px;}
+  .cat-body .desc{ font-size:11.5px; color:var(--ink-soft); margin:0 0 8px; line-height:1.4;}
+  .cat-tags{ display:flex; gap:6px; flex-wrap:wrap;}
+  .tag{ font-size:9.5px; font-weight:700; padding:3px 7px; border-radius:6px; background:var(--gold-100); color:#8A6412;}
+  .tag-price{ background:var(--navy-800); color:var(--gold-300); }
+  .tag-free{ background:var(--success); color:var(--white); }
+  .tag-unlocked{ background:var(--success); color:var(--white); }
+  .new-flag{
+    position:absolute; top:10px; right:10px; background:var(--navy-800); color:var(--gold-300);
+    font-size:8.5px; font-weight:800; letter-spacing:.05em; padding:3px 7px; border-radius:100px;
+  }
+  .card-actions{ display:flex; flex-direction:column; align-items:center; gap:8px; flex:none; }
+  .fav-btn{
+    width:26px; height:26px; border-radius:50%; flex:none;
+    background:var(--white); border:1px solid var(--line); color:var(--ink-soft);
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .fav-btn.active{ color:#C0392B; border-color:#f0d3ce; background:#FEEDEC; }
+
+  /* ---------- Card options sheet (long-press on a compact card) ---------- */
+  .sheet-option-list{ display:flex; flex-direction:column; gap:8px; margin:4px 0 2px; }
+  .sheet-option{
+    display:flex; align-items:center; gap:12px; width:100%; border:1px solid var(--line); background:var(--white);
+    border-radius:14px; padding:13px 14px; font-family:'Inter'; font-size:13.5px; font-weight:600; color:var(--ink);
+    cursor:pointer; transition:.15s;
+  }
+  .sheet-option:active{ transform:scale(.98); }
+  .sheet-option .ic{ width:20px; height:20px; flex:none; display:flex; align-items:center; justify-content:center; color:var(--navy-700); }
+  .sheet-option.danger{ color:#C0392B; }
+  .sheet-option.danger .ic{ color:#C0392B; }
+
+  /* ---------- Free materials strip ---------- */
+  .free-strip{ display:flex; gap:10px; overflow-x:auto; padding:4px 20px 8px; scrollbar-width:none; }
+  .free-strip::-webkit-scrollbar{ display:none; }
+  .free-card{
+    flex:none; width:160px; background:var(--white); border:1.5px solid var(--success); border-radius:var(--radius-md);
+    padding:13px; position:relative; cursor:pointer; transition:.15s;
+  }
+  .free-card:active{ transform:scale(.97); }
+  .free-card .cat-icon{ background:var(--success); color:var(--white); margin-bottom:8px; }
+  .free-card .name{ font-size:12.5px; font-weight:700; color:var(--ink); margin:8px 0 4px; line-height:1.3; }
+  .free-card .desc{ font-size:10.5px; color:var(--ink-soft); margin:0 0 10px; line-height:1.4; }
+  .free-card .get-btn{
+    display:flex; align-items:center; justify-content:center; gap:5px; width:100%;
+    background:var(--success); color:var(--white); border:none; border-radius:9px; padding:9px; font-size:10.5px; font-weight:700; cursor:pointer;
+  }
+
+  /* ---------- Browse-by-type dashboard ---------- */
+  .type-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:4px 20px 8px; }
+  .type-tile{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius-md);
+    padding:14px 8px; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer;
+    transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease; text-align:center;
+    animation:tileIn .45s cubic-bezier(.34,1.56,.64,1) backwards;
+  }
+  @keyframes tileIn{
+    from{ opacity:0; transform:translateY(10px) scale(.92); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  .type-tile:active{ transform:scale(.95); }
+  @media(hover:hover){
+    .type-tile:hover{ border-color:var(--tile-a, var(--navy-700)); transform:translateY(-3px); box-shadow:0 10px 22px -12px var(--tile-a, rgba(10,19,56,.5)); }
+    .type-tile:hover .ic{ transform:scale(1.1) rotate(-6deg); background-position:100% 50%; box-shadow:0 8px 18px -6px var(--tile-a, rgba(10,19,56,.5)); }
+    .type-tile:hover .nm{ color:var(--tile-a, var(--ink)); }
+  }
+  .type-tile .ic{
+    width:36px; height:36px; border-radius:11px; color:#fff;
+    background:linear-gradient(135deg, var(--tile-a, var(--navy-800)), var(--tile-b, var(--navy-700)));
+    background-size:180% 180%; background-position:0% 50%;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease, background-position .5s ease;
+  }
+  .type-tile:active .ic{ transform:scale(.88) rotate(0deg); }
+  .type-tile .nm{ font-family:'Sora'; font-size:11.5px; font-weight:800; color:var(--ink); margin:0; transition:color .2s ease; }
+  .type-tile .cnt{ font-size:9px; color:var(--ink-soft); margin:0; }
+
+  /* ---------- WhatsApp inquiry modal ---------- */
+  .modal-overlay{
+    position:absolute; inset:0; z-index:80; background:rgba(10,19,56,.55);
+    display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:.25s;
+  }
+  .modal-overlay.show{ opacity:1; pointer-events:auto; }
+  .modal-card{
+    width:100%; background:var(--cream-50); border-radius:22px 22px 0 0; padding:20px 20px calc(20px + var(--safe-bottom));
+    transform:translateY(16px); transition:.25s;
+  }
+  .modal-overlay.show .modal-card{ transform:translateY(0); }
+  .modal-card h3{ font-family:'Sora'; font-size:15.5px; margin:0 0 4px; color:var(--ink); }
+  .modal-card .sub{ font-size:11.5px; color:var(--ink-soft); margin:0 0 14px; line-height:1.45; }
+  .modal-card textarea{
+    width:100%; min-height:92px; border:1px solid var(--line); border-radius:12px; padding:12px;
+    font-family:'Inter'; font-size:13px; resize:none; outline:none; background:var(--white); color:var(--ink);
+  }
+  .modal-card textarea:focus{ border-color:var(--navy-700); }
+  .modal-cart-note{ display:flex; align-items:center; gap:8px; margin-top:10px; font-size:11.5px; color:var(--ink-soft); }
+  .modal-actions{ display:flex; gap:10px; margin-top:16px; }
+  .modal-actions button{ flex:1; border:none; border-radius:12px; padding:13px; font-weight:700; font-size:13px; cursor:pointer; transition:.15s; }
+  .modal-actions button:active{ transform:scale(.96); }
+  .modal-cancel{ background:var(--white); border:1px solid var(--line) !important; color:var(--ink-soft); }
+  .modal-send{ background:#25D366; color:var(--white); display:flex; align-items:center; justify-content:center; gap:8px; }
+
+  /* ---------- Account (sign up / log in / forgot password) ---------- */
+  #signupModalOverlay .modal-card, #loginModalOverlay .modal-card, #forgotModalOverlay .modal-card{
+    max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  }
+  .auth-field{ margin-bottom:12px; }
+  .auth-field label{
+    display:block; font-size:11px; font-weight:700; color:var(--ink-soft);
+    margin-bottom:5px; text-transform:uppercase; letter-spacing:.04em;
+  }
+  .auth-field input, .auth-field select{
+    width:100%; padding:11px 13px; border-radius:11px; border:1px solid var(--line);
+    font-size:13.5px; outline:none; background:var(--white); color:var(--ink); font-family:'Inter';
+  }
+  .auth-field input:focus, .auth-field select:focus{ border-color:var(--navy-700); }
+  .auth-error{ color:var(--danger); font-size:12px; margin:2px 0 10px; display:none; line-height:1.4; }
+  .auth-error.show{ display:block; }
+  .auth-remember-row{ display:flex; align-items:center; justify-content:space-between; margin:2px 0 14px; }
+  .auth-remember-row label{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-soft); }
+  .auth-remember-row input[type="checkbox"]{ width:16px; height:16px; accent-color:var(--navy-800); }
+  .auth-forgot-link{ background:none; border:none; color:var(--navy-700); font-size:12px; font-weight:700; text-decoration:underline; padding:0; cursor:pointer; }
+  .auth-switch{ text-align:center; font-size:12.5px; color:var(--ink-soft); margin-top:14px; }
+  .auth-switch button{ background:none; border:none; color:var(--navy-700); font-weight:700; text-decoration:underline; padding:0; cursor:pointer; font-size:12.5px; }
+  .auth-primary-btn{
+    width:100%; background:var(--navy-800); color:var(--white); border:none; font-weight:700;
+    font-size:13.5px; padding:13px; border-radius:12px; cursor:pointer;
+  }
+  .auth-primary-btn:active{ transform:scale(.97); }
+  .auth-primary-btn:disabled{ opacity:.55; }
+
+  /* Account section inside Settings */
+  .account-card{
+    margin:0 20px 6px; background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-md); padding:16px;
+  }
+  .account-card.logged-out{ display:flex; flex-direction:column; gap:10px; }
+  .account-card.logged-out p{ margin:0 0 2px; font-size:12.5px; color:var(--ink-soft); line-height:1.5; }
+  .account-card.logged-out .row{ display:flex; gap:10px; }
+  .account-card.logged-out button{ flex:1; border:none; border-radius:11px; padding:12px; font-weight:700; font-size:12.5px; cursor:pointer; }
+  .account-signin-btn{ background:var(--navy-800); color:var(--white); }
+  .account-signup-btn{ background:var(--gold-100); color:#8A6412; border:1px solid var(--gold-300) !important; }
+  .account-profile-row{ display:flex; align-items:center; gap:12px; }
+  .account-avatar{
+    width:44px; height:44px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(145deg, var(--gold-300), var(--gold-500)); font-family:'Sora'; font-weight:800;
+    color:var(--navy-900); font-size:16px;
+  }
+  .account-profile-row .txt{ flex:1; min-width:0; }
+  .account-profile-row .txt .name{ font-family:'Sora'; font-weight:700; font-size:14px; color:var(--ink); margin:0 0 2px; }
+  .account-profile-row .txt .meta{ font-size:11.5px; color:var(--ink-soft); margin:0; }
+  .account-logout-btn{
+    width:100%; margin-top:12px; background:var(--white); border:1px solid var(--line); color:var(--danger);
+    font-weight:700; font-size:12.5px; padding:11px; border-radius:11px; cursor:pointer;
+  }
+
+  /* ---------- Item preview / detail modal ---------- */
+  #itemModalOverlay .modal-card{ max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-top:16px; }
+  .item-modal-head{ display:flex; gap:12px; align-items:flex-start; margin-bottom:4px; }
+  .item-modal-head .cat-icon{ width:44px; height:44px; border-radius:13px; flex:none; }
+  .item-modal-head h3{ margin:0 0 4px; }
+  .item-modal-tags{ display:flex; gap:6px; flex-wrap:wrap; margin:2px 0 14px; }
+  .preview-area{
+    border-radius:var(--radius-md); overflow:hidden; margin-bottom:14px;
+    background:#0000; border:1px solid var(--line);
+  }
+  .preview-area video, .preview-area iframe{ display:block; width:100%; height:220px; border:none; background:#000; }
+  .preview-area video{ object-fit:contain; }
+  .preview-area iframe.preview-video-frame{ width:100%; height:auto; aspect-ratio:16/9; }
+  .preview-gallery{ display:flex; gap:8px; overflow-x:auto; padding:10px; scrollbar-width:none; }
+  .preview-gallery::-webkit-scrollbar{ display:none; }
+  .preview-gallery img{
+    height:150px; width:auto; border-radius:10px; flex:none; object-fit:cover;
+    border:1px solid var(--line);
+  }
+  .preview-doc-row{
+    display:flex; align-items:center; gap:12px; padding:14px;
+  }
+  .preview-doc-row .doc-ic{
+    width:40px; height:40px; border-radius:10px; background:var(--navy-800); color:var(--gold-300);
+    display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .preview-doc-row .doc-txt{ flex:1; min-width:0; }
+  .preview-doc-row .doc-txt p{ margin:0; font-size:12px; color:var(--ink-soft); }
+  .preview-doc-row .doc-txt .fname{ font-size:13px; font-weight:700; color:var(--ink); margin-bottom:2px;}
+  .preview-open-btn{
+    flex:none; background:var(--navy-800); color:var(--white); border:none; border-radius:10px;
+    padding:9px 13px; font-size:11.5px; font-weight:700; cursor:pointer;
+  }
+  .preview-fallback{
+    padding:22px 16px; text-align:center; color:var(--ink-soft); font-size:12px; line-height:1.5;
+  }
+  .preview-fallback svg{ margin-bottom:8px; opacity:.5; }
+  .item-modal-desc{ font-size:12.5px; color:var(--ink-soft); line-height:1.55; margin:0 0 16px; }
+  .preview-pdf-frame{ width:100%; height:230px; border:none; display:block; background:#fff; }
+  .preview-fullscreen-btn{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:7px;
+    background:var(--navy-800); color:var(--white); border:none; padding:11px; font-size:12px;
+    font-weight:700; cursor:pointer;
+  }
+  .preview-gallery img{ cursor:pointer; }
+
+  /* ---------- Notification bell + inbox ---------- */
+  .bell-dot.hidden{ display:none !important; }
+  #notifModalOverlay .modal-card{ max-height:80vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .notif-list{ display:flex; flex-direction:column; gap:10px; margin-top:4px; }
+  .notif-row{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius-md);
+    padding:13px 14px; display:flex; gap:12px; align-items:flex-start;
+  }
+  .notif-row .notif-ic{
+    flex:none; width:34px; height:34px; border-radius:10px; background:var(--navy-800); color:var(--gold-300);
+    display:flex; align-items:center; justify-content:center; font-size:15px;
+  }
+  .notif-row .notif-body{ flex:1; min-width:0; }
+  .notif-row .notif-title{ font-size:13px; font-weight:700; color:var(--ink); margin:0 0 3px; }
+  .notif-row .notif-text{ font-size:12px; color:var(--ink-soft); line-height:1.45; margin:0 0 5px; }
+  .notif-row .notif-date{ font-size:10.5px; color:var(--ink-soft); opacity:.8; }
+  .notif-empty{ text-align:center; padding:30px 16px; color:var(--ink-soft); font-size:12.5px; line-height:1.5; }
+  .notif-empty svg{ margin-bottom:8px; opacity:.5; }
+
+  /* ---------- Locked (paid, un-unlocked) material preview ---------- */
+  .lock-screen{
+    padding:26px 18px; text-align:center; background:var(--cream-50, #FAF6EC);
+  }
+  .lock-screen .lock-icon{
+    width:48px; height:48px; margin:0 auto 12px; border-radius:50%; background:var(--navy-800);
+    color:var(--gold-300); display:flex; align-items:center; justify-content:center;
+  }
+  .lock-screen .lock-title{ font-family:'Sora',sans-serif; font-size:14px; font-weight:700; color:var(--ink); margin:0 0 6px; }
+  .lock-screen .lock-sub{ font-size:12px; color:var(--ink-soft); line-height:1.5; margin:0 auto 14px; max-width:320px; }
+  .pin-unlock-row{ display:flex; gap:8px; max-width:280px; margin:0 auto; }
+  .pin-unlock-row input{
+    flex:1; padding:11px 13px; border-radius:10px; border:1px solid var(--line); font-size:14px;
+    text-align:center; letter-spacing:.08em; font-weight:700; background:var(--white); color:var(--ink);
+  }
+  .pin-unlock-row input:focus{ outline:none; border-color:var(--gold-500); }
+  .pin-unlock-row button{
+    flex:none; background:var(--navy-800); color:var(--white); border:none; border-radius:10px;
+    padding:0 16px; font-size:12.5px; font-weight:700; cursor:pointer;
+  }
+  .pin-error{ color:#C0392B; font-size:11.5px; margin:10px 0 0; }
+  .pin-error.hidden{ display:none; }
+  .cart-pin-row{ margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); }
+  .cart-pin-row .pin-lead{ font-size:11px; color:var(--ink-soft); margin:0 0 8px; }
+  .cart-pin-row .pin-unlock-row{ max-width:none; }
+  .cart-unlocked-note{
+    margin-top:8px; font-size:11.5px; font-weight:700; color:var(--success);
+    display:flex; align-items:center; gap:5px;
+  }
+
+  /* ---------- In-app lightbox (fullscreen PDF / image viewer, stays inside the app) ---------- */
+  .lightbox-overlay{
+    position:absolute; inset:0; z-index:120; background:var(--navy-900);
+    display:flex; flex-direction:column; opacity:0; pointer-events:none; transition:.2s;
+  }
+  .lightbox-overlay.show{ opacity:1; pointer-events:auto; }
+  .lightbox-bar{
+    flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:calc(14px + var(--safe-top)) 16px 12px;
+  }
+  .lightbox-bar .fname{ color:var(--white); font-size:12.5px; font-weight:700; flex:1; min-width:0;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lightbox-close{
+    width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.1); color:var(--white); display:flex; align-items:center;
+    justify-content:center; cursor:pointer; flex:none;
+  }
+  .lightbox-body{ flex:1; min-height:0; position:relative; }
+  .lightbox-body iframe{ width:100%; height:100%; border:none; background:#fff; }
+  .lightbox-body .lb-img-wrap{
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:10px;
+  }
+  .lightbox-body img{ max-width:100%; max-height:100%; border-radius:8px; object-fit:contain; }
+  .lightbox-nav{
+    position:absolute; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); color:var(--white);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .lightbox-nav.prev{ left:12px; }
+  .lightbox-nav.next{ right:12px; }
+
+  /* ---------- Filter dropdowns (browse-by selects) ---------- */
+  .filter-select-wrap{ padding:0 20px; }
+  .filter-select{
+    -webkit-appearance:none; appearance:none;
+    width:100%; background:var(--white) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%235B6088" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>') no-repeat right 14px center;
+    background-size:16px; border:1px solid var(--line); border-radius:12px;
+    padding:12px 38px 12px 14px; font-family:'Inter'; font-size:13px; font-weight:600;
+    color:var(--ink); cursor:pointer;
+  }
+  .filter-select:focus{ outline:none; border-color:var(--navy-700); }
+
+  /* ---------- Independent results section (per level / per format) ---------- */
+  .results-head{ display:flex; align-items:center; gap:12px; margin-bottom:2px; }
+  .results-back{
+    width:34px; height:34px; border-radius:10px; border:1px solid var(--line); background:var(--white);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; flex:none;
+  }
+  .results-title{ font-family:'Sora'; font-size:17px; font-weight:800; margin:0; color:var(--ink); }
+  .results-subtitle{ font-size:11.5px; color:var(--ink-soft); margin:2px 0 0; }
+  .results-filters{ display:flex; gap:8px; padding:14px 20px 0; }
+  .results-filters .filter-select{ padding:11px 34px 11px 13px; font-size:12.5px; }
+
+  /* ---------- Learners' Facilitation modal ---------- */
+  #facModalOverlay .modal-card{ max-height:84vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .fac-badge{
+    display:inline-flex; align-items:center; gap:6px; background:var(--gold-100); color:#8A6412;
+    font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase;
+    padding:5px 10px; border-radius:100px; margin-bottom:10px;
+  }
+  .fac-list{ margin-top:6px; }
+  .fac-item{ border-bottom:1px solid var(--line); }
+  .fac-item:last-child{ border-bottom:none; }
+  .fac-item-head{
+    display:flex; align-items:center; gap:11px; padding:12px 2px; cursor:pointer;
+  }
+  .fac-item-head .cat-icon{ width:34px; height:34px; border-radius:10px; flex:none; }
+  .fac-title{ flex:1; font-size:12.5px; font-weight:700; color:var(--ink); }
+  .fac-chev{ flex:none; color:var(--ink-soft); transition:transform .2s ease; }
+  .fac-item.open .fac-chev{ transform:rotate(90deg); }
+  .fac-body{ display:none; padding:0 2px 14px 45px; }
+  .fac-item.open .fac-body{ display:block; animation:fadein .2s ease; }
+  .fac-body ul{ margin:0; padding-left:16px; }
+  .fac-body li{ font-size:11.5px; color:var(--ink-soft); line-height:1.5; margin-bottom:6px; }
+  .fac-body li:last-child{ margin-bottom:0; }
+  .add-btn{
+    flex:none; width:30px; height:30px; border-radius:9px; border:1.5px solid var(--navy-800);
+    background:var(--white); color:var(--navy-800); font-size:17px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; margin-top:2px;
+  }
+  .add-btn.added{ background:var(--success); border-color:var(--success); color:var(--white); }
+
+  /* ---------- Level toggle ---------- */
+  .level-toggle{
+    display:flex; margin:14px 20px 0; background:var(--white); border:1px solid var(--line);
+    border-radius:100px; padding:4px;
+  }
+  .level-toggle button{
+    flex:1; border:none; background:none; padding:9px 0; font-size:12px; font-weight:700;
+    color:var(--ink-soft); border-radius:100px; cursor:pointer;
+  }
+  .level-toggle button.active{ background:var(--navy-800); color:var(--white); }
+  .level-toggle.compact button{ font-size:11px; padding:8px 0; }
+
+  /* ---------- Exam quick tiles (home) ---------- */
+  .exam-tiles{ display:flex; gap:10px; padding:4px 20px 6px; }
+  .exam-tile{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius-md);
+    padding:14px 8px; cursor:pointer; transition:.15s;
+  }
+  .exam-tile:active{ transform:scale(.96); }
+  .exam-tile .ic{
+    width:34px; height:34px; border-radius:10px; background:var(--navy-800); color:var(--gold-300);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .exam-tile .nm{ font-family:'Sora'; font-size:12.5px; font-weight:800; color:var(--ink); margin:0;}
+  .exam-tile .sub{ font-size:9.5px; color:var(--ink-soft); text-align:center; line-height:1.3; margin:0;}
+
+  /* ---------- People strip (teacher/learner) ---------- */
+  .people-strip{ display:flex; gap:10px; padding:16px 20px 6px;}
+  .people-card{
+    flex:1; border-radius:var(--radius-md); padding:14px;
+    background:linear-gradient(150deg, var(--navy-800), var(--navy-900));
+    color:var(--white);
+  }
+  .people-card.alt{ background:linear-gradient(150deg, var(--gold-500), #C6871E); color:var(--navy-900);}
+  .people-card .k{ font-size:10px; text-transform:uppercase; letter-spacing:.06em; font-weight:700; opacity:.75; margin:0 0 6px;}
+  .people-card p{ font-size:11.5px; line-height:1.4; margin:0; opacity:.92;}
+
+  /* ---------- Cart view ---------- */
+  .cart-subnav{
+    display:flex; gap:6px; margin:14px 20px 4px; background:var(--white);
+    border:1px solid var(--line); border-radius:100px; padding:4px;
+  }
+  .cart-subnav-btn{
+    flex:1; border:none; background:none; padding:9px 6px; border-radius:100px;
+    font-size:11.5px; font-weight:700; color:var(--ink-soft); cursor:pointer; white-space:nowrap;
+  }
+  .cart-subnav-btn.active{ background:var(--navy-800); color:var(--white); }
+  .cart-tab-panel.hidden{ display:none; }
+  .list-item{
+    display:flex; align-items:center; gap:12px; background:var(--white);
+    border:1px solid var(--line); border-radius:var(--radius-md); padding:12px; margin:0 20px 10px;
+  }
+  .list-item .cat-icon{ width:36px; height:36px; flex:none; }
+  .list-item .info{ flex:1; min-width:0; cursor:pointer; }
+  .list-item .info .name{ font-size:13px; font-weight:700; margin:0 0 2px; }
+  .list-item .info .sub{ font-size:11px; color:var(--ink-soft); margin:0;}
+  .list-item .remove-btn{
+    flex:none; width:30px; height:30px; border-radius:9px; border:1px solid #f0d3ce;
+    background:none; color:var(--danger); display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .cart-item{
+    background:var(--white);
+    border:1px solid var(--line); border-radius:var(--radius-md); padding:12px; margin:0 20px 10px;
+  }
+  .cart-item-row{ display:flex; align-items:center; gap:12px; }
+  .cart-item .cat-icon{ width:36px; height:36px; }
+  .cart-item .info{ flex:1; min-width:0; }
+  .cart-item .info .name{ font-size:13px; font-weight:700; margin:0 0 2px; }
+  .cart-item .info .sub{ font-size:11px; color:var(--ink-soft); margin:0;}
+  .qty-controls{ display:flex; align-items:center; gap:8px; }
+  .qty-controls button{
+    width:24px; height:24px; border-radius:7px; border:1px solid var(--line); background:var(--cream-50);
+    font-weight:700; cursor:pointer; color:var(--ink);
+  }
+  .qty-controls .n{ font-size:12.5px; font-weight:700; min-width:14px; text-align:center;}
+  .empty-state{ text-align:center; padding:60px 30px; color:var(--ink-soft); }
+  .empty-state svg{ margin-bottom:14px; opacity:.55; }
+  .empty-state h3{ font-family:'Sora'; color:var(--ink); font-size:15px; margin:0 0 6px;}
+  .empty-state p{ font-size:12.5px; line-height:1.5; margin:0;}
+
+  .summary-card{
+    margin:6px 20px 0; background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-md); padding:16px;
+  }
+  .summary-row{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-soft); margin-bottom:8px;}
+  .summary-row.total{ color:var(--ink); font-weight:800; font-size:14px; padding-top:8px; border-top:1px dashed var(--line); margin-top:6px;}
+  .note-box{
+    display:flex; gap:8px; background:var(--gold-100); border-radius:10px; padding:10px 12px; margin-top:12px;
+    font-size:11px; color:#7A5A0E; line-height:1.45;
+  }
+  .order-btn{
+    width:calc(100% - 40px); margin:16px 20px 0; padding:15px; border:none; border-radius:14px;
+    background:#25D366; color:var(--white); font-weight:700; font-size:14px;
+    display:flex; align-items:center; justify-content:center; gap:9px; cursor:pointer;
+  }
+
+  /* ---------- Contact view ---------- */
+  .contact-hero{ margin:16px 20px; text-align:center; padding:26px 18px; border-radius:var(--radius-lg);
+    background:linear-gradient(160deg, var(--navy-800), var(--navy-900)); color:var(--white);}
+  .contact-hero .avatar{
+    width:56px; height:56px; margin:0 auto 12px; border-radius:50%; overflow:hidden;
+    background:linear-gradient(145deg, var(--gold-300), var(--gold-500)); display:flex; align-items:center; justify-content:center;
+  }
+  .contact-hero .avatar img{ width:100%; height:100%; object-fit:cover; }
+  .contact-hero h3{ font-family:'Sora'; font-size:16px; margin:0 0 4px;}
+  .contact-hero p{ font-size:11.5px; color:rgba(255,255,255,.65); margin:0;}
+  .contact-list{ padding:0 20px; display:flex; flex-direction:column; gap:10px;}
+  .contact-row.hidden{ display:none; }
+  .contact-row{
+    display:flex; align-items:center; gap:13px; background:var(--white); border:1px solid var(--line);
+    border-radius:var(--radius-md); padding:13px; cursor:pointer;
+  }
+  .contact-row .ic{ width:38px; height:38px; border-radius:11px; background:var(--cream-50); display:flex; align-items:center; justify-content:center; color:var(--navy-800); flex:none;}
+  .contact-row .txt .t{ font-size:13px; font-weight:700; margin:0; color:var(--ink);}
+  .contact-row .txt .s{ font-size:11px; color:var(--ink-soft); margin:0;}
+  .contact-row .chev{ margin-left:auto; color:var(--ink-soft); }
+  .footer-note{ text-align:center; padding:22px 30px 6px; font-size:10.5px; color:var(--ink-soft); line-height:1.6;}
+
+  /* ---------- Settings toggle row ---------- */
+  .settings-toggle-row{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius-md); padding:13px;
+  }
+  .settings-toggle-row .txt .t{ font-size:13px; font-weight:700; margin:0; color:var(--ink);}
+  .settings-toggle-row .txt .s{ font-size:11px; color:var(--ink-soft); margin:2px 0 0;}
+  .switch{ position:relative; width:42px; height:24px; flex:none; display:inline-block; }
+  .switch input{ opacity:0; width:0; height:0; position:absolute; }
+  .switch .slider{
+    position:absolute; inset:0; background:var(--line); border-radius:100px; cursor:pointer; transition:.2s;
+  }
+  .switch .slider::before{
+    content:''; position:absolute; width:18px; height:18px; left:3px; top:3px;
+    background:var(--white); border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.25);
+  }
+  .switch input:checked + .slider{ background:var(--navy-800); }
+  .switch input:checked + .slider::before{ transform:translateX(18px); }
+
+  /* ---------- Bottom nav ---------- */
+  .bottom-nav{
+    position:absolute; left:0; right:0; bottom:0; z-index:50;
+    display:flex; justify-content:space-around; align-items:center;
+    padding:10px 8px calc(10px + var(--safe-bottom));
+    background:rgba(255,255,255,.92); backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    animation:none !important;
+    transition:none !important;
+    transform:none !important;
+  }
+  /* Thin shimmering gradient line along the top edge of the bar. This is a
+     separate pseudo-element box, so the animation/transition overrides
+     above (which only apply to .bottom-nav itself) don't affect it. */
+  .bottom-nav::before{
+    content:''; position:absolute; top:-1px; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--gold-500), var(--gold-300), var(--gold-500), transparent);
+    background-size:200% 100%;
+    animation:navBarShimmer 5s linear infinite;
+    opacity:.85;
+  }
+  @keyframes navBarShimmer{
+    0%{ background-position:0% 50%; }
+    100%{ background-position:200% 50%; }
+  }
+  .nav-btn{
+    display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none;
+    color:var(--ink-soft); font-size:9.5px; font-weight:600; cursor:pointer; padding:7px 12px; position:relative;
+    border-radius:14px; transition:color .25s ease, transform .15s ease;
+    isolation:isolate;
+  }
+  /* Soft animated gradient wash — invisible at rest, fades in on hover and
+     for the active tab, then drifts slowly for a subtle "alive" feel. */
+  .nav-btn::before{
+    content:''; position:absolute; inset:0; z-index:-1; border-radius:14px;
+    background:linear-gradient(120deg, rgba(227,167,48,0) 0%, rgba(227,167,48,.22) 35%, rgba(15,27,76,.14) 65%, rgba(227,167,48,0) 100%);
+    background-size:250% 100%; background-position:0% 50%;
+    opacity:0; transition:opacity .3s ease;
+  }
+  .nav-btn.active::before{
+    opacity:1; animation:navGradientDrift 3.6s ease-in-out infinite;
+  }
+  @media(hover:hover){
+    .nav-btn:hover{ color:var(--navy-800); transform:translateY(-1px); }
+    .nav-btn:hover::before{ opacity:1; animation:navGradientDrift 2s ease-in-out infinite; }
+    .nav-btn:hover svg{ transform:translateY(-3px) scale(1.12); }
+  }
+  @keyframes navGradientDrift{
+    0%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+    100%{ background-position:0% 50%; }
+  }
+  .nav-btn svg{ transition:transform .25s cubic-bezier(.34,1.56,.64,1); }
+  .nav-btn:active{ transform:scale(.88); }
+  .nav-btn.active{ color:var(--navy-800); }
+  .nav-btn.active svg{ transform:translateY(-1px); }
+  /* Small gradient pill under the active icon — grows in with a spring
+     ease when a tab becomes active, and shimmers gently while it stays active. */
+  .nav-btn .nav-dot{
+    position:absolute; bottom:3px; left:50%; height:3px; width:0; border-radius:100px;
+    transform:translateX(-50%);
+    background:linear-gradient(90deg, var(--gold-500), var(--gold-300), var(--gold-500));
+    background-size:200% 100%;
+    opacity:0; transition:width .35s cubic-bezier(.34,1.56,.64,1), opacity .25s ease;
+  }
+  .nav-btn.active .nav-dot{
+    width:20px; opacity:1; animation:navDotShimmer 2.4s linear infinite;
+  }
+  @keyframes navDotShimmer{
+    0%{ background-position:0% 50%; }
+    100%{ background-position:200% 50%; }
+  }
+  .nav-btn .badge{
+    position:absolute; top:-2px; right:2px; background:var(--gold-500); color:var(--navy-900);
+    font-size:8.5px; font-weight:800; border-radius:100px; min-width:14px; height:14px;
+    display:flex; align-items:center; justify-content:center; padding:0 3px;
+  }
+
+  /* Toast */
+  .toast{
+    position:absolute; left:50%; bottom:90px; transform:translateX(-50%) translateY(12px);
+    background:var(--navy-900); color:var(--white); font-size:12.5px; font-weight:600;
+    padding:11px 18px; border-radius:100px; opacity:0; pointer-events:none; transition:.25s;
+    display:flex; align-items:center; gap:8px; z-index:60; white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+
+<!-- =========================================================================
+     SUPABASE
+     Initializes Supabase (Postgres + Realtime, no auth) and exposes a small
+     async bridge on window.ExcelBackend so the classic (non-module) app
+     script further down can read/write the cart and live-subscribe to the
+     catalog without needing to know anything about the Supabase SDK.
+     Carts are keyed by a random id generated once per device/browser and
+     stored in localStorage — no sign-in step involved.
+
+     USER ACCOUNTS (sign up / log in / forgot password) — REQUIRED SCHEMA
+     (run once in the Supabase SQL editor if not already done): lets a
+     student create a named account (full name, username, gender, phone,
+     password) instead of staying purely device-anonymous. This is
+     intentionally separate from Supabase Auth to keep the app's existing
+     no-real-auth model — the table below is locked down with RLS and NO
+     policies at all, so the anon key can never read/write it directly.
+     Every read/write instead goes through the SECURITY DEFINER functions
+     underneath, which never return password_hash to the client. Passwords
+     are hashed client-side (SHA-256, salted with the lowercased username)
+     before ever being sent, so plaintext passwords are never transmitted
+     or stored — a reasonable level of protection for this app, though not
+     a substitute for a real auth provider if that ever matters.
+
+       create table if not exists app_users (
+         id uuid primary key default gen_random_uuid(),
+         full_name text not null,
+         username text not null,
+         gender text,
+         phone text not null,
+         password_hash text not null,
+         created_at timestamptz not null default now()
+       );
+       create unique index if not exists app_users_username_lower_idx
+         on app_users (lower(username));
+       alter table app_users enable row level security;
+       -- Deliberately no policies: this blocks ALL direct anon access
+       -- (select/insert/update/delete) to app_users. Everything happens
+       -- via the functions below instead.
+
+       create or replace function signup_user(
+         p_full_name text, p_username text, p_gender text,
+         p_phone text, p_password_hash text
+       )
+       returns table(id uuid, full_name text, username text, gender text, phone text)
+       language plpgsql security definer set search_path = public
+       as $$
+       begin
+         if exists (select 1 from app_users where lower(username) = lower(p_username)) then
+           raise exception 'username_taken';
+         end if;
+         return query
+           insert into app_users (full_name, username, gender, phone, password_hash)
+           values (p_full_name, p_username, p_gender, p_phone, p_password_hash)
+           returning app_users.id, app_users.full_name, app_users.username,
+                     app_users.gender, app_users.phone;
+       end;
+       $$;
+       grant execute on function signup_user(text,text,text,text,text) to anon;
+
+       create or replace function login_user(p_username text, p_password_hash text)
+       returns table(id uuid, full_name text, username text, gender text, phone text)
+       language sql security definer set search_path = public
+       as $$
+         select id, full_name, username, gender, phone from app_users
+         where lower(username) = lower(p_username) and password_hash = p_password_hash;
+       $$;
+       grant execute on function login_user(text,text) to anon;
+
+       -- Forgot password, step 1: confirms username + phone match one
+       -- account, without revealing anything else or touching the password.
+       create or replace function verify_reset_identity(p_username text, p_phone text)
+       returns boolean
+       language sql security definer set search_path = public
+       as $$
+         select exists(
+           select 1 from app_users
+           where lower(username) = lower(p_username) and phone = p_phone
+         );
+       $$;
+       grant execute on function verify_reset_identity(text,text) to anon;
+
+       -- Forgot password, step 2: re-verifies username + phone (defense in
+       -- depth, in case this is called directly) then sets the new password.
+       create or replace function reset_password(
+         p_username text, p_phone text, p_new_password_hash text
+       )
+       returns boolean
+       language plpgsql security definer set search_path = public
+       as $$
+       begin
+         update app_users set password_hash = p_new_password_hash
+           where lower(username) = lower(p_username) and phone = p_phone;
+         return found;
+       end;
+       $$;
+       grant execute on function reset_password(text,text,text) to anon;
+
+     ========================================================================= -->
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  const supabaseUrl = "https://ggubkuxgrmsqjccgireu.supabase.co";
+  const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdndWJrdXhncm1zcWpjY2dpcmV1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQwMjIzMzEsImV4cCI6MjA5OTU5ODMzMX0.tsLYa_4tGM1oVTg60Y7x3mc5clpYAB7eQqCTC2f3Rjc";
+
+  const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+  // A stable per-device id, generated once and reused from then on — this
+  // replaces a signed-in uid so the shopper app never needs to sign in.
+  function getDeviceId(){
+    let id = localStorage.getItem('excel_device_id');
+    if(!id){
+      id = crypto.randomUUID();
+      localStorage.setItem('excel_device_id', id);
+    }
+    return id;
+  }
+  const deviceId = getDeviceId();
+
+  // Hashes a password with SHA-256, salted with the lowercased username so
+  // identical passwords across different accounts don't produce identical
+  // hashes. Plaintext passwords are never sent to Supabase or stored
+  // anywhere — only this hash is. Not bank-grade (no per-account random
+  // salt, no key stretching), but consistent with this app's existing
+  // no-real-auth model and far better than storing/sending plaintext.
+  async function hashPassword(username, password){
+    const buf = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(`${(username || '').trim().toLowerCase()}::${password}`)
+    );
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  window.ExcelBackend = {
+    async getCart(){
+      try {
+        const { data, error } = await supabase
+          .from('carts')
+          .select('cart')
+          .eq('user_id', deviceId)
+          .maybeSingle();
+        if(error) throw error;
+        return data ? data.cart : {};
+      } catch(err){
+        console.error('Supabase getCart failed:', err?.message || err);
+        return null;
+      }
+    },
+
+    async saveCart(cart){
+      try {
+        const { error } = await supabase
+          .from('carts')
+          .upsert({ user_id: deviceId, cart, updated_at: new Date().toISOString() });
+        if(error) throw error;
+        return true;
+      } catch(err){
+        console.error('Supabase saveCart failed:', err?.message || err);
+        return false;
+      }
+    },
+
+    // Live-subscribes to the shared catalog table that the Admin CMS writes
+    // to. Calls back with null if it's empty (caller should keep using its
+    // bundled default catalog) or on error. Returns an unsubscribe function.
+    subscribeCatalog(callback){
+      // Deliberately an explicit column list (not '*'): this excludes the
+      // `pin` column set in the Admin CMS for paid materials, so the real
+      // unlock PIN is never sent to a student's device / dev-tools network
+      // tab. Unlocking is verified server-side instead — see verifyPin().
+      const CATALOG_COLUMNS_BASE = 'id,name,desc,icon,order,tags,format,formats,contentType,contentUrl,contentUrls,classes,subjects,isNew,isFree,price,isFeatured,deleted';
+      // newSince drives the 7-day auto-expiry of the "NEW" badge. It's a
+      // newer column — selected separately and with a graceful fallback so
+      // the whole catalog doesn't break on apps where the one-time
+      // `alter table catalog add column "newSince" timestamptz;` migration
+      // (documented in the Admin CMS) hasn't been run yet.
+      const CATALOG_COLUMNS_FULL = CATALOG_COLUMNS_BASE + ',newSince';
+      // Past Papers / Excel Papers filters — newer columns, selected
+      // separately with the same graceful fallback as newSince above so the
+      // whole catalog doesn't break on apps where the one-time
+      // `alter table catalog add column ...` migrations (documented in the
+      // Admin CMS) haven't been run yet.
+      const CATALOG_COLUMNS_PAST_PAPERS = CATALOG_COLUMNS_FULL + ',isPastPaper,examBoard,examYear';
+      // "Latest Papers" home tile — also a newer column, same graceful
+      // fallback pattern as above so the whole catalog doesn't break on
+      // apps where this migration (documented in the Admin CMS) hasn't
+      // been run yet.
+      const CATALOG_COLUMNS_LATEST_PAPER = CATALOG_COLUMNS_PAST_PAPERS + ',isLatestPaper';
+      let useFullColumns = true;
+      let usePastPaperColumns = true;
+      let useLatestPaperColumn = true;
+
+      async function fetchCatalogRows(){
+        const columns = useLatestPaperColumn
+          ? CATALOG_COLUMNS_LATEST_PAPER
+          : (usePastPaperColumns
+            ? CATALOG_COLUMNS_PAST_PAPERS
+            : (useFullColumns ? CATALOG_COLUMNS_FULL : CATALOG_COLUMNS_BASE));
+        const { data, error } = await supabase
+          .from('catalog')
+          .select(columns)
+          .order('order', { ascending: true });
+        if(error){
+          // Missing column (42703) means one of these migrations hasn't
+          // been run yet — silently drop back a tier instead of breaking
+          // the whole catalog over a missing column.
+          if(useLatestPaperColumn && (error.code === '42703' || /isLatestPaper/i.test(error.message || ''))){
+            useLatestPaperColumn = false;
+            return fetchCatalogRows();
+          }
+          if(usePastPaperColumns && (error.code === '42703' || /isPastPaper|examBoard|examYear/i.test(error.message || ''))){
+            usePastPaperColumns = false;
+            return fetchCatalogRows();
+          }
+          if(useFullColumns && (error.code === '42703' || /newSince/i.test(error.message || ''))){
+            useFullColumns = false;
+            return fetchCatalogRows();
+          }
+          throw error;
+        }
+        return data;
+      }
+
+      async function loadAndEmit(){
+        try {
+          const data = await fetchCatalogRows();
+          // Filter client-side (rather than with .eq('deleted', false)) so
+          // this keeps working even before the `deleted` column exists in
+          // Supabase — rows without it simply have deleted === undefined,
+          // which is falsy, so they still show up as before.
+          const visible = (data || []).filter(row => !row.deleted);
+          callback(visible.length ? visible : null);
+        } catch(err){
+          console.error('Supabase catalog fetch failed:', err?.message || err);
+          callback(null);
+        }
+      }
+
+      loadAndEmit();
+      const channel = supabase
+        .channel('catalog-changes')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'catalog' }, loadAndEmit)
+        .subscribe();
+
+      return () => supabase.removeChannel(channel);
+    },
+
+    // ---- Analytics -------------------------------------------------------
+    // Fire-and-forget event logging into the `analytics_events` table (see
+    // setup notes at the bottom of this file for the SQL to create it).
+    // Every row carries event_date (defaults to the DB's current_date) so
+    // the Admin CMS can group activity by day without any timezone math
+    // on this end.
+    async logEvent(eventType, value = null){
+      try {
+        const { error } = await supabase
+          .from('analytics_events')
+          .insert({ event_type: eventType, value, device_id: deviceId });
+        if(error) throw error;
+      } catch(err){
+        console.error('Supabase logEvent failed:', err?.message || err);
+      }
+    },
+
+    // Logs one "visit" event. Call site is responsible for only calling
+    // this once per device per calendar day (see maybeLogVisit() below) so
+    // that "daily visits" in the Admin CMS reflects unique visitors rather
+    // than every page reload.
+    async logVisit(){
+      return this.logEvent('visit');
+    },
+
+    // ---- Paid-material unlock PIN -----------------------------------------
+    // Verifies a PIN the student typed in against the one the admin set for
+    // this material, without ever exposing the real PIN to this device: the
+    // check runs inside a Postgres function (see the Admin CMS setup notes)
+    // that only ever returns true/false. On a correct PIN, that same
+    // function also records the unlock against this student's account (see
+    // material_unlocks / getUserUnlocks below) — it opens the material for
+    // *this account only*, on any device that account signs into. Every
+    // other student still needs to pay and enter their own correct PIN.
+    // Returns null on a network/RPC failure so the caller can distinguish
+    // "wrong PIN" from "couldn't check".
+    async verifyPin(itemId, pin, userId){
+      try {
+        const { data, error } = await supabase.rpc('verify_material_pin', {
+          p_material_id: itemId,
+          p_entered_pin: pin,
+          p_user_id: userId,
+        });
+        if(error) throw error;
+        return data === true;
+      } catch(err){
+        console.error('Supabase verifyPin failed:', err?.message || err);
+        return null;
+      }
+    },
+
+    // Fetches the set of material ids the given account has unlocked —
+    // this account's own paid materials, and nothing belonging to anyone
+    // else. Call this after login/signup and again on session restore, so
+    // an account's unlocks follow it to any device it signs into.
+    async getUserUnlocks(userId){
+      if(!userId) return new Set();
+      try {
+        const { data, error } = await supabase.rpc('get_user_unlocks', { p_user_id: userId });
+        if(error) throw error;
+        return new Set((data || []).map(row => (typeof row === 'string' ? row : row.get_user_unlocks)));
+      } catch(err){
+        console.error('Supabase getUserUnlocks failed:', err?.message || err);
+        return new Set();
+      }
+    },
+
+    // ---- App settings (logo / description / motto) -----------------------
+    // Single row (id='main') edited from the Admin CMS's Settings modal.
+    // Live-subscribes so branding updates apply here immediately too.
+    subscribeSettings(callback){
+      async function loadAndEmit(){
+        try {
+          const { data, error } = await supabase
+            .from('app_settings')
+            .select('*')
+            .eq('id', 'main')
+            .maybeSingle();
+          if(error) throw error;
+          callback(data || {});
+        } catch(err){
+          console.error('Supabase settings fetch failed:', err?.message || err);
+          callback({});
+        }
+      }
+
+      loadAndEmit();
+      const channel = supabase
+        .channel('settings-changes')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, loadAndEmit)
+        .subscribe();
+
+      return () => supabase.removeChannel(channel);
+    },
+
+    // ---- Notifications ---------------------------------------------------
+    // Live-subscribes to the notifications table the Admin CMS's
+    // Notifications tab posts to. `callback` receives the row list
+    // (id/title/body/created_at), newest first. Returns an unsubscribe fn.
+    subscribeNotifications(callback){
+      async function loadAndEmit(){
+        try {
+          const { data, error } = await supabase
+            .from('notifications')
+            .select('id,title,body,created_at')
+            .order('created_at', { ascending: false })
+            .limit(200);
+          if(error) throw error;
+          callback(data || []);
+        } catch(err){
+          console.error('Supabase notifications fetch failed:', err?.message || err);
+          callback([]);
+        }
+      }
+
+      loadAndEmit();
+      const channel = supabase
+        .channel('notifications-changes')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, loadAndEmit)
+        .subscribe();
+
+      return () => supabase.removeChannel(channel);
+    },
+
+    // ---- User accounts (sign up / log in / forgot password) --------------
+    // Creates a new app_users row via the signup_user() Postgres function.
+    // Returns { ok:true, user } on success, or { ok:false, error } where
+    // error is 'username_taken' for that specific, user-facing case.
+    async signUp({ fullName, username, gender, phone, password }){
+      try {
+        const password_hash = await hashPassword(username, password);
+        const { data, error } = await supabase.rpc('signup_user', {
+          p_full_name: fullName,
+          p_username: username,
+          p_gender: gender,
+          p_phone: phone,
+          p_password_hash: password_hash,
+        });
+        if(error){
+          if(/username_taken/i.test(error.message || '')) return { ok:false, error:'username_taken' };
+          throw error;
+        }
+        const row = Array.isArray(data) ? data[0] : data;
+        return { ok:true, user: row };
+      } catch(err){
+        console.error('Supabase signUp failed:', err?.message || err);
+        return { ok:false, error: err?.message || 'unknown' };
+      }
+    },
+
+    // Verifies username + password against login_user(). Returns the
+    // user's profile (no password) on success, or null on bad credentials
+    // or a network/RPC failure — the caller can't tell those two apart,
+    // which is fine here since the UI message is the same either way.
+    async logIn(username, password){
+      try {
+        const password_hash = await hashPassword(username, password);
+        const { data, error } = await supabase.rpc('login_user', {
+          p_username: username,
+          p_password_hash: password_hash,
+        });
+        if(error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        return row || null;
+      } catch(err){
+        console.error('Supabase logIn failed:', err?.message || err);
+        return null;
+      }
+    },
+
+    // Forgot password, step 1: confirms a username + phone number belong
+    // to the same account, without touching or revealing the password.
+    // Returns true/false, or null if the check itself couldn't run.
+    async verifyResetIdentity(username, phone){
+      try {
+        const { data, error } = await supabase.rpc('verify_reset_identity', {
+          p_username: username,
+          p_phone: phone,
+        });
+        if(error) throw error;
+        return data === true;
+      } catch(err){
+        console.error('Supabase verifyResetIdentity failed:', err?.message || err);
+        return null;
+      }
+    },
+
+    // Forgot password, step 2: re-verifies username + phone server-side
+    // and sets the new password if they match. Returns true/false, or
+    // null if the request itself failed.
+    async resetPassword(username, phone, newPassword){
+      try {
+        const password_hash = await hashPassword(username, newPassword);
+        const { data, error } = await supabase.rpc('reset_password', {
+          p_username: username,
+          p_phone: phone,
+          p_new_password_hash: password_hash,
+        });
+        if(error) throw error;
+        return data === true;
+      } catch(err){
+        console.error('Supabase resetPassword failed:', err?.message || err);
+        return null;
+      }
+    }
+  };
+
+  // Module scripts always run *after* the page finishes parsing (like
+  // `defer`), so a plain <script> further down the page can execute before
+  // this one does. Dispatching this event lets that script wait safely
+  // instead of racing window.ExcelBackend's existence.
+  window.dispatchEvent(new Event('excel-backend-ready'));
+</script>
+
+<body>
+
+<div class="app-shell" id="appShell">
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-mark" id="brandMarkTopbar">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L2 8l10 5 8-4.1V15h2V8L12 3z" fill="#0A1338"></path><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5" stroke="#0A1338" stroke-width="1.6" fill="none"></path></svg>
+        </div>
+        <div class="brand-text">
+          <p class="eyebrow" id="brandEyebrowTopbar">Excel Examination Services</p>
+          <h1>Study Materials</h1>
+        </div>
+      </div>
+      <button class="bell-btn" onclick="openNotificationsModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path><path d="M13.7 21a2 2 0 01-3.4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
+        <span class="bell-dot hidden" id="notifBellDot"></span>
+      </button>
+    </div>
+    <div class="search-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" style="color:#fff"></circle><path d="M21 21l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="color:#fff"></path></svg>
+      <input id="searchInput" type="text" placeholder="Search revision items, past papers…" oninput="onSearch(this.value)">
+    </div>
+  </header>
+
+  <!-- ============ SCROLLABLE VIEWS ============ -->
+  <div class="views" id="views">
+
+    <!-- ---------- HOME VIEW ---------- -->
+    <section class="view active" id="view-home">
+      <div class="hero-card">
+        <span class="hero-badge">★ Quality Guaranteed Success</span>
+        <h3>Prepare, practice & excel in your exams.</h3>
+        <p>Trusted revision items, notes and UNEB past papers for Primary & Lower Secondary — at prices that respect your budget.</p>
+        <button class="hero-cta" onclick="goTo('catalog')">
+          Browse materials
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#0A1338" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="num">10+</div><div class="lbl">Item types</div></div>
+          <div class="hero-stat"><div class="num">P.4–S.6</div><div class="lbl">Classes covered</div></div>
+          <div class="hero-stat"><div class="num">All series</div><div class="lbl">UNEB papers</div></div>
+        </div>
+      </div>
+
+      <div class="trust-strip">
+        <div class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="t">Quality<br>Guaranteed</div></div>
+        <div class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" stroke-linecap="round"></path></svg><div class="t">Affordable<br>Prices</div></div>
+        <div class="trust-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8M21 7v6M21 7h-6"></path></svg><div class="t">Better<br>Results</div></div>
+      </div>
+
+      <div class="section" style="padding-top:6px;">
+        <div class="section-head"><h2>Browse by class level</h2></div>
+      </div>
+      <div class="exam-tiles">
+        <div class="exam-tile" onclick="goToExam('ple')">
+          <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path></svg></div>
+          <p class="nm">PLE</p>
+          <p class="sub">P.4 – P.7</p>
+        </div>
+        <div class="exam-tile" onclick="goToExam('uce')">
+          <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path></svg></div>
+          <p class="nm">UCE</p>
+          <p class="sub">S.1 – S.4</p>
+        </div>
+        <div class="exam-tile" onclick="goToExam('uace')">
+          <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path></svg></div>
+          <p class="nm">UACE</p>
+          <p class="sub">S.5 – S.6</p>
+        </div>
+      </div>
+
+      <div class="section" style="padding-top:10px;">
+        <div class="section-head">
+          <h2>Popular this week</h2>
+          <span class="link" onclick="goTo('catalog')">See all</span>
+        </div>
+      </div>
+      <div class="cat-grid" id="homeFeatured"></div>
+
+      <div class="section" style="padding-top:10px;">
+        <div class="section-head"><h2>Browse by type</h2></div>
+      </div>
+      <div class="type-grid" id="typeGrid"></div>
+
+      <div class="section"><div class="section-head"><h2>Who are you?</h2></div></div>
+      <div class="people-strip">
+        <div class="people-card">
+          <p class="k">For teachers</p>
+          <p>Enhance your teaching and save time with reliable, ready-made academic resources.</p>
+        </div>
+        <div class="people-card alt" onclick="openFacilitationModal()" style="cursor:pointer;">
+          <p class="k">For learners</p>
+          <p>Prepare with confidence, understand better and achieve outstanding results.</p>
+          <p style="margin-top:8px; font-weight:700; text-decoration:underline; text-underline-offset:2px;">How to use these materials →</p>
+        </div>
+      </div>
+      <div style="height:6px;"></div>
+    </section>
+
+    <!-- ---------- LEVEL VIEW (independent per-exam section — only this level's materials) ---------- -->
+    <section class="view" id="view-level">
+      <div class="section" style="padding-top:18px; padding-bottom:0;">
+        <div class="results-head">
+          <button class="results-back" onclick="goTo('home')" aria-label="Back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+          </button>
+          <div>
+            <h2 class="results-title" id="levelTitle">PLE</h2>
+            <p class="results-subtitle" id="levelSubtitle"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-filters">
+        <select class="filter-select" id="levelClassSelect" onchange="setLevelClass(this.value)"></select>
+        <select class="filter-select" id="levelSubjectSelect" onchange="setLevelSubject(this.value)"></select>
+      </div>
+
+      <div class="cat-grid" id="levelResultsGrid" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- ---------- FORMAT VIEW (independent per-material-type section) ---------- -->
+    <section class="view" id="view-format">
+      <div class="section" style="padding-top:18px; padding-bottom:0;">
+        <div class="results-head">
+          <button class="results-back" onclick="goTo('home')" aria-label="Back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+          </button>
+          <div>
+            <h2 class="results-title" id="formatTitle">Videos</h2>
+            <p class="results-subtitle" id="formatSubtitle"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-grid" id="formatResultsGrid" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- ---------- PAST PAPERS VIEW (filter by examination board, then year) ---------- -->
+    <section class="view" id="view-pastpapers">
+      <div class="section" style="padding-top:18px; padding-bottom:0;">
+        <div class="results-head">
+          <button class="results-back" onclick="goTo('home')" aria-label="Back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+          </button>
+          <div>
+            <h2 class="results-title">Past Papers</h2>
+            <p class="results-subtitle" id="pastPapersSubtitle"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-filters">
+        <select class="filter-select" id="pastPaperBoardSelect" onchange="setPastPaperBoard(this.value)"></select>
+        <select class="filter-select" id="pastPaperYearSelect" onchange="setPastPaperYear(this.value)"></select>
+      </div>
+
+      <div class="cat-grid" id="pastPapersGrid" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- ---------- EXCEL PAPERS VIEW (our own company only — latest / last) ---------- -->
+    <section class="view" id="view-excelpapers">
+      <div class="section" style="padding-top:18px; padding-bottom:0;">
+        <div class="results-head">
+          <button class="results-back" onclick="goTo('home')" aria-label="Back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+          </button>
+          <div>
+            <h2 class="results-title">Excel Papers</h2>
+            <p class="results-subtitle" id="excelPapersSubtitle">Past papers from Excel Examination Services only</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="chip-row" id="excelPaperChipRow" style="padding:0 20px 4px;">
+        <div class="chip active" data-excel-filter="all" onclick="setExcelPaperFilter('all')">All</div>
+        <div class="chip" data-excel-filter="latest" onclick="setExcelPaperFilter('latest')">Latest</div>
+        <div class="chip" data-excel-filter="last" onclick="setExcelPaperFilter('last')">Last papers</div>
+      </div>
+
+      <div class="cat-grid" id="excelPapersGrid" style="margin-top:14px;"></div>
+    </section>
+
+    <section class="view" id="view-catalog">
+      <div class="section" style="padding-top:18px; padding-bottom:0;">
+        <div class="section-head"><h2>All study materials</h2></div>
+      </div>
+      <div id="formatBanner" style="display:none; margin:0 20px 4px;"></div>
+
+      <div class="section" style="padding:10px 20px 0;">
+        <div class="section-head" style="margin-bottom:8px;"><h2 style="font-size:12.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em;">Browse by class level</h2></div>
+      </div>
+      <div class="filter-select-wrap">
+        <select class="filter-select" id="examLevelSelect" onchange="setExamLevel(this.value)">
+          <option value="all">All levels</option>
+          <option value="ple">PLE</option>
+          <option value="uce">UCE</option>
+          <option value="uace">UACE</option>
+        </select>
+      </div>
+
+      <div class="section" style="padding:14px 20px 0;">
+        <div class="section-head" style="margin-bottom:8px;"><h2 style="font-size:12.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em;">Browse by class</h2></div>
+      </div>
+      <div class="filter-select-wrap">
+        <select class="filter-select" id="classSelect" onchange="setClassLevel(this.value)"></select>
+      </div>
+
+      <div class="section" style="padding:14px 20px 0;">
+        <div class="section-head" style="margin-bottom:8px;"><h2 style="font-size:12.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em;">Browse by subjects</h2></div>
+      </div>
+      <div class="filter-select-wrap">
+        <select class="filter-select" id="subjectSelect" onchange="setSubject(this.value)"></select>
+      </div>
+
+      <div class="section" style="padding:14px 20px 0;">
+        <div class="section-head" style="margin-bottom:8px;"><h2 style="font-size:12.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em;">Browse by material</h2></div>
+      </div>
+      <div class="filter-select-wrap">
+        <select class="filter-select" id="materialSelect" onchange="setCategory(this.value)"></select>
+      </div>
+
+      <div class="section" style="padding:14px 20px 0;">
+        <div class="section-head" style="margin-bottom:8px;"><h2 style="font-size:12.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em;">Browse by price</h2></div>
+      </div>
+      <div class="chip-row" id="priceChipRow" style="padding:0 20px 4px;">
+        <div class="chip active" data-price="all" onclick="setPriceFilter('all')">All materials</div>
+        <div class="chip" data-price="free" onclick="setPriceFilter('free')">Free only</div>
+        <div class="chip" data-price="paid" onclick="setPriceFilter('paid')">Paid only</div>
+      </div>
+
+      <div class="cat-grid" id="catalogGrid" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- ---------- CART VIEW ---------- -->
+    <section class="view" id="view-cart">
+      <div class="section" style="padding-top:18px; padding-bottom:0;">
+        <div class="section-head"><h2>Your order</h2></div>
+      </div>
+      <div class="cart-subnav" id="cartSubnav">
+        <button class="cart-subnav-btn active" data-cart-tab="cart" onclick="setCartTab('cart')">Cart</button>
+        <button class="cart-subnav-btn" data-cart-tab="favorites" onclick="setCartTab('favorites')">Favorites</button>
+        <button class="cart-subnav-btn" data-cart-tab="purchases" onclick="setCartTab('purchases')">Purchase History</button>
+      </div>
+
+      <div class="cart-tab-panel" id="cartPanel-cart">
+        <div id="cartList"></div>
+        <div id="cartSummaryWrap"></div>
+      </div>
+
+      <div class="cart-tab-panel hidden" id="cartPanel-favorites">
+        <div id="favoritesList"></div>
+      </div>
+
+      <div class="cart-tab-panel hidden" id="cartPanel-purchases">
+        <div id="purchasesList"></div>
+      </div>
+    </section>
+
+    <!-- ---------- SETTINGS VIEW ---------- -->
+    <section class="view" id="view-settings">
+      <div class="contact-hero">
+        <div class="avatar" id="brandMarkSettings">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none"><path d="M12 3L2 8l10 5 8-4.1V15h2V8L12 3z" fill="#0A1338"></path></svg>
+        </div>
+        <h3>Excel Examination Services</h3>
+        <p id="appMottoText">Your partner in academic success</p>
+      </div>
+
+      <div class="section" style="padding:0 20px 0;">
+        <div class="section-head" style="margin-bottom:8px;"><h2 style="font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft);">My Account</h2></div>
+      </div>
+      <div id="accountSection"><!-- filled by renderAccountSection() --></div>
+
+      <div class="section" style="padding:18px 20px 0;">
+        <div class="section-head" style="margin-bottom:8px;"><h2 style="font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft);">Support</h2></div>
+      </div>
+      <div class="contact-list">
+        <div class="contact-row" onclick="openWhatsAppModal()">
+          <div class="ic" style="background:#25D366; color:#fff;"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.71.45 3.37 1.29 4.84L2 22l5.36-1.4a9.9 9.9 0 004.68 1.19h.01c5.46 0 9.9-4.45 9.9-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.13c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.8-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.3.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.07 1.31 2.36 1.46.29.15.46.13.63-.08.17-.21.72-.84.91-1.13.19-.29.38-.24.63-.15.25.1 1.6.75 1.87.89.27.14.45.21.52.33.07.12.07.68-.17 1.36z"></path></svg></div>
+          <div class="txt"><p class="t">WhatsApp orders &amp; enquiries</p><p class="s" id="waNumberDisplay">0788 737 517</p></div>
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"></path></svg>
+        </div>
+        <a class="contact-row hidden" id="supportEmailRow" href="#" style="text-decoration:none;">
+          <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h16v16H4z"></path><path d="M22 6l-10 7L2 6"></path></svg></div>
+          <div class="txt"><p class="t">Email us</p><p class="s" id="supportEmailText"></p></div>
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </div>
+
+      <div class="section" style="padding:18px 20px 0;">
+        <div class="section-head" style="margin-bottom:8px;"><h2 style="font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft);">App</h2></div>
+      </div>
+      <div class="contact-list">
+        <div class="contact-row" onclick="shareApp()">
+          <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.5L15.4 6.5M8.6 13.5l6.8 4"></path></svg></div>
+          <div class="txt"><p class="t">Share this app</p><p class="s">Tell a friend or classmate</p></div>
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"></path></svg>
+        </div>
+        <div class="contact-row" onclick="openWhatsAppModal('Hi! I would like to share some feedback about the Excel app: ')">
+          <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 9V5a3 3 0 00-6 0v4M5 9h14l-1 11H6L5 9z"></path></svg></div>
+          <div class="txt"><p class="t">Send feedback</p><p class="s">Tell us how we can improve</p></div>
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"></path></svg>
+        </div>
+        <div class="contact-row" onclick="toggleAboutPanel()" style="flex-direction:column; align-items:stretch;">
+          <div style="display:flex; align-items:center; gap:13px; width:100%;">
+            <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4M12 8h.01"></path></svg></div>
+            <div class="txt" style="flex:1;"><p class="t">About Excel</p><p class="s">Who we are &amp; what we do</p></div>
+            <svg class="chev" id="aboutChev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition:transform .2s ease;"><path d="M9 6l6 6-6 6"></path></svg>
+          </div>
+          <div id="aboutPanel" style="display:none; margin-top:10px; padding-left:51px; font-size:11.5px; color:var(--ink-soft); line-height:1.55;">
+            <span id="appDescriptionText">Excel Examination Services provides quality revision items, summarized notes, question banks, UNEB past papers and mock/pre-mock examinations for learners preparing for PLE, UCE and UACE across Uganda.</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="footer-note">Quality Materials · Better Preparation · Excellent Results<br>Thank you for choosing Excel!</p>
+    </section>
+
+  </div>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="goTo('home')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path></svg>
+      Home
+      <span class="nav-dot"></span>
+    </button>
+    <button class="nav-btn" data-tab="catalog" onclick="goTo('catalog')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path></svg>
+      Catalog
+      <span class="nav-dot"></span>
+    </button>
+    <button class="nav-btn" data-tab="cart" onclick="goTo('cart')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"></path></svg>
+      Cart
+      <span class="badge" id="cartBadge" style="display:none;">0</span>
+      <span class="nav-dot"></span>
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="goTo('settings')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 008.6 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H2.5a2 2 0 110-4h.09A1.65 1.65 0 004.6 8.6a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V2.5a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"></path></svg>
+      Settings
+      <span class="nav-dot"></span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ============ WHATSAPP INQUIRY MODAL ============ -->
+  <div class="modal-overlay" id="waModalOverlay" onclick="if(event.target===this) closeWhatsAppModal()">
+    <div class="modal-card">
+      <h3>Message us on WhatsApp</h3>
+      <p class="sub">Write your question or inquiry below — it'll be ready in your WhatsApp chat for you to review and send.</p>
+      <textarea id="waMessageInput" placeholder="E.g. Hi, I'd like to know the price for S.4 Mathematics revision items…"></textarea>
+      <label class="modal-cart-note" id="waCartNote" style="display:none;">
+        <input type="checkbox" id="waIncludeCart" checked>
+        Also include my cart items in the message
+      </label>
+      <div class="modal-actions">
+        <button class="modal-cancel" onclick="closeWhatsAppModal()">Cancel</button>
+        <button class="modal-send" onclick="sendWhatsAppMessage()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 01-12.4 7.6L3 20l1-5.4A8.5 8.5 0 1121 11.5z"></path></svg>
+          Open WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SIGN UP MODAL ============ -->
+  <div class="modal-overlay" id="signupModalOverlay" onclick="if(event.target===this) closeSignupModal()">
+    <div class="modal-card">
+      <h3>Create your account</h3>
+      <p class="sub">Just a few details — this lets you keep your cart, favorites and unlocks even if you switch devices.</p>
+
+      <div class="auth-field">
+        <label>Full name</label>
+        <input type="text" id="suFullName" placeholder="e.g. Grace Nakato" autocomplete="name">
+      </div>
+      <div class="auth-field">
+        <label>Username</label>
+        <input type="text" id="suUsername" placeholder="e.g. gracen" autocomplete="username">
+      </div>
+      <div class="auth-field">
+        <label>Gender</label>
+        <select id="suGender">
+          <option value="">Prefer not to say</option>
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+        </select>
+      </div>
+      <div class="auth-field">
+        <label>Telephone number</label>
+        <input type="tel" id="suPhone" placeholder="e.g. 0788123456" autocomplete="tel" inputmode="tel">
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" id="suPassword" placeholder="At least 4 characters" autocomplete="new-password">
+      </div>
+      <div class="auth-field">
+        <label>Confirm password</label>
+        <input type="password" id="suPasswordConfirm" placeholder="Re-enter your password" autocomplete="new-password">
+      </div>
+      <p class="auth-error" id="signupError"></p>
+
+      <button class="auth-primary-btn" id="signupSubmitBtn" onclick="submitSignup()">Create account</button>
+      <p class="auth-switch">Already have an account? <button onclick="closeSignupModal(); openLoginModal();">Log in</button></p>
+    </div>
+  </div>
+
+  <!-- ============ LOG IN MODAL ============ -->
+  <div class="modal-overlay" id="loginModalOverlay" onclick="if(event.target===this) closeLoginModal()">
+    <div class="modal-card">
+      <h3>Log in</h3>
+      <p class="sub">Welcome back — enter your username and password.</p>
+
+      <div class="auth-field">
+        <label>Username</label>
+        <input type="text" id="liUsername" placeholder="Your username" autocomplete="username">
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" id="liPassword" placeholder="Your password" autocomplete="current-password">
+      </div>
+      <div class="auth-remember-row">
+        <label><input type="checkbox" id="liRemember" checked> Remember me</label>
+        <button class="auth-forgot-link" onclick="closeLoginModal(); openForgotModal();">Forgot password?</button>
+      </div>
+      <p class="auth-error" id="loginError"></p>
+
+      <button class="auth-primary-btn" id="loginSubmitBtn" onclick="submitLogin()">Log in</button>
+      <p class="auth-switch">Don't have an account? <button onclick="closeLoginModal(); openSignupModal();">Sign up</button></p>
+    </div>
+  </div>
+
+  <!-- ============ FORGOT PASSWORD MODAL ============ -->
+  <div class="modal-overlay" id="forgotModalOverlay" onclick="if(event.target===this) closeForgotModal()">
+    <div class="modal-card">
+      <div id="forgotStep1">
+        <h3>Reset your password</h3>
+        <p class="sub">Enter your username and telephone number to confirm it's you.</p>
+        <div class="auth-field">
+          <label>Username</label>
+          <input type="text" id="fpUsername" placeholder="Your username" autocomplete="username">
+        </div>
+        <div class="auth-field">
+          <label>Telephone number</label>
+          <input type="tel" id="fpPhone" placeholder="The number on your account" autocomplete="tel" inputmode="tel">
+        </div>
+        <p class="auth-error" id="forgotStep1Error"></p>
+        <button class="auth-primary-btn" id="forgotStep1Btn" onclick="submitForgotStep1()">Continue</button>
+      </div>
+      <div id="forgotStep2" class="hidden">
+        <h3>Set a new password</h3>
+        <p class="sub">Identity confirmed — choose a new password for your account.</p>
+        <div class="auth-field">
+          <label>New password</label>
+          <input type="password" id="fpNewPassword" placeholder="At least 4 characters" autocomplete="new-password">
+        </div>
+        <div class="auth-field">
+          <label>Confirm new password</label>
+          <input type="password" id="fpNewPasswordConfirm" placeholder="Re-enter new password" autocomplete="new-password">
+        </div>
+        <p class="auth-error" id="forgotStep2Error"></p>
+        <button class="auth-primary-btn" id="forgotStep2Btn" onclick="submitForgotStep2()">Save new password</button>
+      </div>
+      <p class="auth-switch"><button onclick="closeForgotModal()">Cancel</button></p>
+    </div>
+  </div>
+
+  <!-- ============ LEARNERS' FACILITATION MODAL ============ -->
+  <div class="modal-overlay" id="facModalOverlay" onclick="if(event.target===this) closeFacilitationModal()">
+    <div class="modal-card">
+      <span class="fac-badge">🎓 For learners</span>
+      <h3>Getting the most out of your materials</h3>
+      <p class="sub">A short guide on how to use each type of material well — tap any item below to see tips.</p>
+      <div class="fac-list" id="facList"></div>
+      <div class="modal-actions">
+        <button class="modal-cancel" onclick="closeFacilitationModal()">Close</button>
+        <button class="modal-send" style="background:var(--navy-800);" onclick="closeFacilitationModal(); goTo('catalog');">
+          Browse materials
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ITEM PREVIEW / DETAIL MODAL ============ -->
+  <div class="modal-overlay" id="itemModalOverlay" onclick="if(event.target===this) closeItemModal()">
+    <div class="modal-card">
+      <div class="item-modal-head">
+        <div class="cat-icon" id="itemModalIcon"></div>
+        <div>
+          <h3 id="itemModalTitle"></h3>
+        </div>
+      </div>
+      <div class="item-modal-tags" id="itemModalTags"></div>
+      <p class="item-modal-desc" id="itemModalDesc"></p>
+      <div class="preview-area" id="itemModalPreview"></div>
+      <div class="modal-actions">
+        <button class="modal-cancel" id="itemModalCartBtn" onclick="toggleCartFromModal()"></button>
+        <button class="modal-send" style="background:var(--navy-800);" onclick="askAboutItemFromModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 01-12.4 7.6L3 20l1-5.4A8.5 8.5 0 1121 11.5z"></path></svg>
+          Ask about this
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CARD OPTIONS SHEET (long-press on a "Popular this week" card) ============ -->
+  <div class="modal-overlay" id="cardOptionsOverlay" onclick="if(event.target===this) closeCardOptions()">
+    <div class="modal-card">
+      <h3 id="cardOptionsTitle"></h3>
+      <div class="sheet-option-list" id="cardOptionsList"></div>
+      <div class="modal-actions">
+        <button class="modal-cancel" onclick="closeCardOptions()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ NOTIFICATIONS INBOX MODAL ============ -->
+  <div class="modal-overlay" id="notifModalOverlay" onclick="if(event.target===this) closeNotificationsModal()">
+    <div class="modal-card">
+      <h3>Notifications</h3>
+      <p class="sub">Updates from Excel Examination Services — new papers, materials and announcements.</p>
+      <div class="notif-list" id="notifList"></div>
+      <div class="notif-empty hidden" id="notifEmptyState">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
+        <div>You're all caught up 🎓<br>No notifications yet.</div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-cancel" onclick="closeNotificationsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ IN-APP LIGHTBOX (fullscreen PDF / image viewer) ============ -->
+  <div class="lightbox-overlay" id="lightboxOverlay">
+    <div class="lightbox-bar">
+      <span class="fname" id="lightboxTitle"></span>
+      <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="lightbox-body" id="lightboxBody"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   DATA LAYER
+   Everything reads/writes through the `db` object. The cart is written to
+   localStorage instantly (for a fast first paint) and to Supabase/Postgres
+   (via window.ExcelBackend, initialized in the <head> module script) so it
+   follows the user across devices/sessions. The UI code never talks to
+   storage directly.
+   ========================================================================= */
+/* All classes offered, Primary 4 through Senior 6 */
+const CLASSES = ['P.4','P.5','P.6','P.7','S.1','S.2','S.3','S.4','S.5','S.6'];
+
+/* National exam levels and the classes that feed into each */
+const EXAM_LEVELS = [
+  { id:'ple',  name:'PLE',  full:'Primary Leaving Examination',        classes:['P.4','P.5','P.6','P.7'] },
+  { id:'uce',  name:'UCE',  full:'Uganda Certificate of Education',    classes:['S.1','S.2','S.3','S.4'] },
+  { id:'uace', name:'UACE', full:'Uganda Advanced Certificate of Education', classes:['S.5','S.6'] },
+];
+const ALL_CLASSES = CLASSES.slice();
+const FINAL_EXAM_CLASSES = ['P.7','S.4','S.6'];
+
+/* Subjects offered per exam level. Edit these lists to match your real
+   subject offering — everything below reads from them automatically. */
+const SUBJECTS_BY_EXAM = {
+  ple:  ['English','Mathematics','Science','Social Studies'],
+  uce:  ['Agriculture','Art and Design','Biology','Chemistry','Commerce','CRE','English','Entrepreneurship','Geography','History','ICT','IRE','Kiswahili','Literature in English','Mathematics','Physical Education','Physics'],
+  uace: ['General Paper','Mathematics','Physics','Chemistry','Biology','Economics','Geography','History'],
+};
+function subjectsForExam(examId){
+  if(examId === 'all'){
+    const seen = new Set(); const out = [];
+    ['ple','uce','uace'].forEach(id=>{
+      SUBJECTS_BY_EXAM[id].forEach(s=>{ if(!seen.has(s)){ seen.add(s); out.push(s); } });
+    });
+    return out;
+  }
+  return SUBJECTS_BY_EXAM[examId] || [];
+}
+function classesForExam(examId){
+  if(examId === 'all') return CLASSES;
+  const exam = EXAM_LEVELS.find(e => e.id === examId);
+  return exam ? exam.classes : CLASSES;
+}
+const ALL_SUBJECTS = subjectsForExam('all');
+
+/* The bundled demo/sample catalog has been removed. CATALOG now starts
+   empty and is populated entirely by whatever the Admin CMS has published
+   to Supabase — there is no built-in fallback content anymore. */
+const DEFAULT_CATALOG = [];
+let CATALOG = DEFAULT_CATALOG.slice();
+
+const ICONS = {
+  book:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20V4H6.5A2.5 2.5 0 004 6.5v13z"></path></svg>',
+  notes:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><path d="M14 2v6h6M9 13h6M9 17h6"></path></svg>',
+  bulb:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 22h4M12 2a6 6 0 00-4 10.5c.6.5 1 1.3 1 2.1V16h6v-1.4c0-.8.4-1.6 1-2.1A6 6 0 0012 2z"></path></svg>',
+  question:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 015.8 1c0 2-3 2-3 4M12 17h.01"></path></svg>',
+  paper:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><path d="M14 2v6h6"></path></svg>',
+  group:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"></path></svg>',
+  clipboard:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="18" rx="2"></rect><path d="M9 2h6a1 1 0 011 1v2H8V3a1 1 0 011-1zM9 12h6M9 16h6"></path></svg>',
+  target:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>',
+  sparkle:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6z"></path></svg>',
+  stack:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l9 5-9 5-9-5z"></path><path d="M3 12l9 5 9-5M3 17l9 5 9-5"></path></svg>',
+  video:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"></circle><path d="M10 8.3l6 3.7-6 3.7V8.3z" fill="currentColor" stroke="none"></path></svg>',
+  pdfdoc:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><path d="M14 2v6h6"></path><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"></path></svg>',
+  image:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>',
+  education:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9l10-5 10 5-10 5-10-5z"></path><path d="M6 11.5V17c0 1.1 2.7 3 6 3s6-1.9 6-3v-5.5"></path><path d="M22 9v6"></path></svg>',
+};
+
+/* Learners' Facilitation guide — practical tips on how to use each type
+   of material well. Keyed loosely to the CATALOG categories above. */
+const FACILITATION = [
+  { icon:'notes', title:'Summarized Notes & Quick Guides', tips:[
+    'Use them for quick revision and recap — after you have first studied the topic in full, not instead of it.',
+    'Great for last-minute review the night before, or on your way to school/exam.',
+    'Read through, then close the guide and try to recall the key points from memory.',
+  ]},
+  { icon:'book', title:'Revision Items', tips:[
+    'Go topic by topic — do not skip around. Master one topic before moving to the next.',
+    'Work through the exercises in each topic, not just the explanations.',
+    'Keep a notebook of points you find difficult, so you can revisit them later.',
+  ]},
+  { icon:'bulb', title:'Tips & Tricks Items', tips:[
+    'Use these in your final week of preparation to sharpen exam technique.',
+    'Focus on how questions are usually asked and the common mistakes to avoid.',
+    'Practise applying a tip immediately on a real question, not just reading it.',
+  ]},
+  { icon:'question', title:'Question Banks', tips:[
+    'Use for wide practice once you understand a topic — the goal is speed and confidence.',
+    'Time yourself as you answer, so you get used to exam pace.',
+    'Mark your own work honestly and revisit any question you got wrong.',
+  ]},
+  { icon:'paper', title:'Past Papers from UNEB', tips:[
+    'Attempt under real exam conditions — timed, no notes, no interruptions.',
+    'Mark yourself using the marking guide to see exactly where marks are lost.',
+    'Look for patterns across years — some topics come up again and again.',
+  ]},
+  { icon:'group', title:'Mock & Pre-Mock Examinations', tips:[
+    'Treat these exactly like the real exam — full paper, full time, no shortcuts.',
+    'Afterwards, review every mistake and understand why the correct answer is correct.',
+    'Use your mock results to decide which topics need more attention before the real exam.',
+  ]},
+  { icon:'target', title:'Pre-PLE & Pre-UNEB Items', tips:[
+    'Best used in the final stretch before your actual exam, once the syllabus is covered.',
+    'Focus on consolidating strengths and urgently patching weak areas.',
+    'Pair with past papers so you are practising under realistic, exam-like pressure.',
+  ]},
+];
+
+function renderFacilitation(){
+  const wrap = document.getElementById('facList');
+  if(!wrap) return;
+  wrap.innerHTML = FACILITATION.map((f, i) => `
+    <div class="fac-item" id="facItem${i}">
+      <div class="fac-item-head" onclick="toggleFacItem(${i})">
+        <div class="cat-icon">${iconSvg(f.icon)}</div>
+        <p class="fac-title">${f.title}</p>
+        <svg class="fac-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"></path></svg>
+      </div>
+      <div class="fac-body">
+        <ul>${f.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+      </div>
+    </div>`).join('');
+}
+
+function toggleFacItem(i){
+  document.getElementById('facItem'+i).classList.toggle('open');
+}
+
+function openFacilitationModal(){
+  document.getElementById('facModalOverlay').classList.add('show');
+  pushOverlayHistory('fac');
+}
+
+function hideFacilitationModal(){
+  document.getElementById('facModalOverlay').classList.remove('show');
+}
+
+function closeFacilitationModal(){
+  hideFacilitationModal();
+  popOverlayHistory('fac');
+}
+
+/* =========================================================================
+   ITEM PREVIEW / DETAIL MODAL
+   Tapping a catalog card opens this. Materials all come from the Admin
+   CMS via Supabase, and only carry contentType ('link' | 'pdf' | 'image'
+   | 'book') + contentUrl.
+   resolveItemPreview() normalizes the second shape into the same
+   previewType/previewSrc/previewImages/previewName fields so previewHTML()
+   can handle both the same way. previewHTML() reads item.previewType to
+   decide what to actually render:
+     'image'  -> a swipeable gallery of item.previewImages
+     'video'  -> an inline <video> player for item.previewSrc
+     'pdf'    -> an inline PDF viewer for item.previewSrc, with a
+                 "view full screen" button that opens the in-app lightbox
+     'office' -> a Word / Excel / PowerPoint file, rendered inline via
+                 Google's document viewer, with the same full-screen option
+     'file'   -> any other uploaded/linked file we can't render inline —
+                 opens in a new tab, since only the device's own apps can
+                 display it
+     anything else / missing -> a friendly fallback pointing to WhatsApp,
+                since not every category has a single file behind it yet.
+   ========================================================================= */
+let activeModalItemId = null;
+
+const IMAGE_EXTENSIONS  = ['jpg','jpeg','png','gif','webp','bmp','svg'];
+const OFFICE_EXTENSIONS = ['doc','docx','ppt','pptx','xls','xlsx','odt','ods','odp','rtf'];
+const VIDEO_EXTENSIONS  = ['mp4','webm','ogg','ogv','mov','m4v','3gp'];
+
+// Turns a YouTube or Vimeo watch/share URL into its embeddable player URL.
+// Returns null for anything else (a direct video file, or an
+// unrecognized link), so the caller can fall back to a plain <video> tag.
+function toVideoEmbedUrl(url){
+  try{
+    const u = new URL(url, window.location.href);
+    const host = u.hostname.replace(/^www\./, '');
+
+    if(host === 'youtu.be'){
+      const id = u.pathname.slice(1);
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    if(host === 'youtube.com' || host === 'm.youtube.com'){
+      if(u.pathname === '/watch'){
+        const id = u.searchParams.get('v');
+        return id ? `https://www.youtube.com/embed/${id}` : null;
+      }
+      if(u.pathname.startsWith('/shorts/')){
+        const id = u.pathname.split('/')[2];
+        return id ? `https://www.youtube.com/embed/${id}` : null;
+      }
+      if(u.pathname.startsWith('/embed/')) return url; // already an embed link
+    }
+    if(host === 'vimeo.com'){
+      const id = u.pathname.split('/').filter(Boolean)[0];
+      return id ? `https://player.vimeo.com/video/${id}` : null;
+    }
+  } catch(e){ /* not a valid URL — fall through */ }
+  return null;
+}
+
+function urlExtension(url){
+  try {
+    const pathname = new URL(url, window.location.href).pathname;
+    const m = pathname.match(/\.([a-z0-9]+)$/i);
+    return m ? m[1].toLowerCase() : '';
+  } catch(e){ return ''; }
+}
+
+/* Turns a Supabase/Admin-CMS catalog row (contentType + contentUrl) into
+   the previewType/previewSrc/previewImages/previewName shape previewHTML()
+   understands. Items that already set previewType (the bundled demo
+   items) are passed through untouched, so nothing above this needs to
+   change. previewName always uses the item's own title — never anything
+   parsed out of the storage URL — so the person never sees a random
+   Supabase file name or the Supabase domain anywhere in the app. */
+function resolveItemPreview(item){
+  if(item.previewType) return item;
+
+  const url = item.contentUrl;
+  if(!url) return item; // e.g. a physical "book" item — no file to show
+
+  const ext = urlExtension(url);
+
+  if(item.contentType === 'pdf' || ext === 'pdf'){
+    return { ...item, previewType:'pdf', previewSrc:url, previewName: item.name };
+  }
+  if(item.contentType === 'image' || IMAGE_EXTENSIONS.includes(ext)){
+    // Admin CMS can attach up to 5 images per material (contentUrls, a JSON
+    // array); contentUrl is only kept in sync with the first one for
+    // backward compatibility. Prefer the full array so every uploaded
+    // image actually shows up in the gallery here, not just the first.
+    const images = (Array.isArray(item.contentUrls) && item.contentUrls.length) ? item.contentUrls : [url];
+    return { ...item, previewType:'image', previewImages: images };
+  }
+  if(OFFICE_EXTENSIONS.includes(ext)){
+    return { ...item, previewType:'office', previewSrc:url, previewName: item.name };
+  }
+  // Video materials are saved as a 'link' contentType (the Admin CMS's
+  // "Video" format always stores a URL, never an uploaded file), so this
+  // has to be checked before the generic link fallback below — otherwise
+  // every video would just open as a plain file link instead of playing.
+  if(item.format === 'video' || VIDEO_EXTENSIONS.includes(ext)){
+    const embedSrc = toVideoEmbedUrl(url);
+    if(embedSrc) return { ...item, previewType:'video-embed', previewSrc:embedSrc, previewName: item.name };
+    return { ...item, previewType:'video', previewSrc:url, previewName: item.name };
+  }
+  if(item.contentType === 'link'){
+    return { ...item, previewType:'file', previewSrc:url, previewName: item.name };
+  }
+  return item;
+}
+
+function openItemModal(id){
+  const item = CATALOG.find(c => c.id === id);
+  if(!item) return;
+  activeModalItemId = id;
+
+  document.getElementById('itemModalIcon').innerHTML = iconSvg(item.icon);
+  document.getElementById('itemModalTitle').textContent = item.name;
+  document.getElementById('itemModalDesc').textContent = item.desc;
+  document.getElementById('itemModalTags').innerHTML = renderTagsHTML(item);
+  renderItemModalPreview(item);
+
+  const inCart = !!state.cart[item.id];
+  const cartBtn = document.getElementById('itemModalCartBtn');
+  cartBtn.textContent = inCart ? 'Remove from order' : 'Add to order';
+
+  document.getElementById('itemModalOverlay').classList.add('show');
+  pushOverlayHistory('item');
+  if(window.ExcelBackend) window.ExcelBackend.logEvent('view_item', item.id);
+}
+
+// Shows the real preview for free items and already-unlocked paid items;
+// a lock screen with a PIN field for paid-but-not-yet-unlocked items; and,
+// ahead of either of those, a sign-in prompt for anyone not logged in —
+// browsing the catalog is open to everyone, but viewing actual material
+// content (free or paid) requires a signed-in account.
+function renderItemModalPreview(item){
+  const el = document.getElementById('itemModalPreview');
+  if(!currentUser){
+    el.innerHTML = signInRequiredScreenHTML(item);
+    return;
+  }
+  el.innerHTML = (isLocked(item) && !isUnlocked(item.id))
+    ? lockScreenHTML(item)
+    : previewHTML(resolveItemPreview(item));
+}
+
+// Shown in place of a material's content when nobody is signed in on this
+// device. Free items and already-unlocked paid items are both withheld
+// here — only account holders can view content, even though browsing the
+// catalog itself stays open to everyone.
+function signInRequiredScreenHTML(item){
+  return `
+  <div class="lock-screen">
+    <div class="lock-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg>
+    </div>
+    <p class="lock-title">Sign in to view this material</p>
+    <p class="lock-sub">Create a free account or log in to open lessons, papers and other materials.</p>
+    <div class="pin-unlock-row">
+      <button onclick="hideItemModal(); openLoginModal();">Log in</button>
+    </div>
+    <p class="auth-switch" style="margin-top:10px;"><button onclick="hideItemModal(); openSignupModal();">Don't have an account? Sign up</button></p>
+  </div>`;
+}
+
+function lockScreenHTML(item){
+  const inCart = !!state.cart[item.id];
+  return `
+  <div class="lock-screen">
+    <div class="lock-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg>
+    </div>
+    <p class="lock-title">${formatPrice(item.price)} — locked material</p>
+    <p class="lock-sub">${inCart
+      ? "Payment is confirmed manually — once we've confirmed yours we'll send you a PIN. Enter it below to unlock."
+      : 'Add this to your order below to request the unlock PIN. We confirm payment manually, then send you a PIN to unlock it here.'}</p>
+    ${inCart ? `
+      <div class="pin-unlock-row">
+        <input type="text" inputmode="numeric" id="itemModalPinInput" placeholder="Enter PIN" maxlength="8"
+               onkeydown="if(event.key==='Enter') attemptUnlock('${item.id}','itemModalPinInput','itemModalPinError')">
+        <button onclick="attemptUnlock('${item.id}','itemModalPinInput','itemModalPinError')">Unlock</button>
+      </div>
+      <p class="pin-error hidden" id="itemModalPinError"></p>
+    ` : ''}
+  </div>`;
+}
+
+// Verifies `pin` (read from #inputId) against the server-side PIN check
+// and, if correct, unlocks the material for the signed-in account only.
+// Used from both the item modal and the cart's inline unlock row, each
+// passing their own input/error element ids.
+async function attemptUnlock(itemId, inputId, errorId){
+  const input = document.getElementById(inputId);
+  const errorEl = document.getElementById(errorId);
+  if(!input || !errorEl) return;
+  const pin = input.value.trim();
+  errorEl.classList.add('hidden');
+
+  if(!currentUser){
+    errorEl.textContent = 'Please sign in first.';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+  if(!pin){
+    errorEl.textContent = 'Please enter the PIN.';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  input.disabled = true;
+  const result = await db.verifyPin(itemId, pin, currentUser.id);
+  input.disabled = false;
+
+  if(result === true){
+    // Unlocked for this account only — other accounts still see it locked
+    // until they pay and enter their own correct PIN.
+    state.myUnlocks.add(itemId);
+    const item = CATALOG.find(c => c.id === itemId);
+    // The correct PIN for a paid material is only ever handed out once
+    // payment has been confirmed, so this is the moment the purchase
+    // becomes real — record it in the student's purchase history.
+    if(item && isLocked(item) && !state.purchases[itemId]){
+      state.purchases[itemId] = { purchasedAt: new Date().toISOString() };
+      db.savePurchases(state.purchases);
+      // Powers the "Paid open" stat in the Admin CMS home dashboard — logged
+      // once per item per account, the first time it's actually opened.
+      if(window.ExcelBackend) window.ExcelBackend.logEvent('unlock', itemId);
+    }
+    showToast('Unlocked! Enjoy your material 🎉');
+    if(item && activeModalItemId === itemId){
+      document.getElementById('itemModalTags').innerHTML = renderTagsHTML(item);
+      renderItemModalPreview(item);
+    }
+    renderCart();
+    renderCatalog();
+    renderHomeFeatured();
+  } else if(result === false){
+    errorEl.textContent = 'Incorrect PIN — please check and try again.';
+    errorEl.classList.remove('hidden');
+  } else {
+    errorEl.textContent = "Couldn't check the PIN — check your connection and try again.";
+    errorEl.classList.remove('hidden');
+  }
+}
+
+function hideItemModal(){
+  document.getElementById('itemModalOverlay').classList.remove('show');
+  // Pause any playing video so audio doesn't keep running after close.
+  const vid = document.querySelector('#itemModalPreview video');
+  if(vid) vid.pause();
+  // Embedded YouTube/Vimeo players have no direct pause() access here, so
+  // just clear the iframe's src — reliably stops playback and audio.
+  const frame = document.querySelector('#itemModalPreview iframe.preview-video-frame');
+  if(frame) frame.src = 'about:blank';
+  activeModalItemId = null;
+}
+
+function closeItemModal(){
+  // The lightbox, if open, sits on top of this modal and owns its own
+  // overlay-history entry — close it first so the back-button stack and
+  // the browser history stay correctly ordered. Harmless if it wasn't open.
+  closeLightbox();
+  hideItemModal();
+  popOverlayHistory('item');
+}
+
+function previewHTML(item){
+  if(item.previewType === 'image' && item.previewImages && item.previewImages.length){
+    return `<div class="preview-gallery">${
+      item.previewImages.map((src, i) => `<img src="${src}" alt="${item.name} preview" loading="lazy" onclick="openLightboxImages(${JSON.stringify(item.previewImages).replace(/"/g,'&quot;')}, ${i}, '${item.name.replace(/'/g, "\\'")}')">`).join('')
+    }</div>`;
+  }
+
+  if(item.previewType === 'video-embed' && item.previewSrc){
+    return `
+      <iframe class="preview-video-frame" src="${item.previewSrc}" title="${item.previewName || 'Video'}"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen loading="lazy"></iframe>
+      ${item.previewNote ? `<p class="preview-fallback" style="padding:10px 12px 12px; text-align:left;">${item.previewNote}</p>` : ''}
+    `;
+  }
+
+  if(item.previewType === 'video' && item.previewSrc){
+    return `
+      <video controls playsinline preload="metadata" src="${item.previewSrc}"></video>
+      ${item.previewNote ? `<p class="preview-fallback" style="padding:10px 12px 12px; text-align:left;">${item.previewNote}</p>` : ''}
+    `;
+  }
+
+  if(item.previewType === 'pdf' && item.previewSrc){
+    const fname = item.previewName || 'Document.pdf';
+    return `
+      <iframe class="preview-pdf-frame" src="${item.previewSrc}" title="${fname}" loading="lazy"></iframe>
+      <button class="preview-fullscreen-btn" onclick="openLightboxPdf('${item.previewSrc}', '${fname.replace(/'/g, "\\'")}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M8 21H5a2 2 0 01-2-2v-3M16 21h3a2 2 0 002-2v-3"></path></svg>
+        View full screen
+      </button>`;
+  }
+
+  // Word / Excel / PowerPoint files: browsers can't render these natively,
+  // so we embed them via Google's public document viewer instead. Requires
+  // the file to be reachable over the public internet, which it is —
+  // Admin uploads land in a public Supabase Storage bucket.
+  if(item.previewType === 'office' && item.previewSrc){
+    const fname = item.previewName || 'Document';
+    const viewerSrc = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(item.previewSrc)}`;
+    return `
+      <iframe class="preview-pdf-frame" src="${viewerSrc}" title="${fname}" loading="lazy"></iframe>
+      <button class="preview-fullscreen-btn" onclick="openLightboxOffice('${item.previewSrc}', '${fname.replace(/'/g, "\\'")}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M8 21H5a2 2 0 01-2-2v-3M16 21h3a2 2 0 002-2v-3"></path></svg>
+        View full screen
+      </button>`;
+  }
+
+  // Any other uploaded/linked file (a spreadsheet, a plain link, an
+  // unrecognized extension, etc.) — viewed the same way as an office file,
+  // through the in-app viewer, so it never navigates to the raw storage
+  // URL directly (which would show Supabase's domain as the tab title and
+  // could trigger the browser to download it instead of just displaying it).
+  if(item.previewType === 'file' && item.previewSrc){
+    const fname = item.previewName || 'Attached file';
+    return `
+      <div class="preview-doc-row">
+        <div class="doc-ic">${iconSvg('pdfdoc')}</div>
+        <div class="doc-txt">
+          <div class="fname">${fname}</div>
+          <p>Tap to view.</p>
+        </div>
+        <button class="preview-open-btn" onclick="openLightboxOffice('${item.previewSrc}', '${fname.replace(/'/g, "\\'")}')">View</button>
+      </div>`;
+  }
+
+  // Fallback for categories that don't have a single file behind them yet
+  // (most of these are broad collections — the actual item is confirmed
+  // and shared with the buyer over WhatsApp once ordered).
+  return `
+    <div class="preview-fallback">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><path d="M14 2v6h6"></path></svg>
+      <div>No preview file is attached to this category yet.<br>Message us and we'll share a sample directly.</div>
+    </div>`;
+}
+
+/* =========================================================================
+   IN-APP LIGHTBOX
+   Full-screen PDF and image viewing that stays inside the app shell —
+   nothing here ever calls window.open() or leaves the page.
+   ========================================================================= */
+let lightboxImages = [];
+let lightboxIndex = 0;
+
+function openLightboxPdf(src, name){
+  document.getElementById('lightboxTitle').textContent = name;
+  document.getElementById('lightboxBody').innerHTML = `<iframe src="${src}" title="${name}"></iframe>`;
+  document.getElementById('lightboxOverlay').classList.add('show');
+  pushOverlayHistory('lightbox');
+}
+
+function openLightboxOffice(src, name){
+  const viewerSrc = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(src)}`;
+  document.getElementById('lightboxTitle').textContent = name;
+  document.getElementById('lightboxBody').innerHTML = `<iframe src="${viewerSrc}" title="${name}"></iframe>`;
+  document.getElementById('lightboxOverlay').classList.add('show');
+  pushOverlayHistory('lightbox');
+}
+
+function openLightboxImages(images, index, name){
+  lightboxImages = images;
+  lightboxIndex = index;
+  document.getElementById('lightboxTitle').textContent = name || 'Preview';
+  renderLightboxImage();
+  document.getElementById('lightboxOverlay').classList.add('show');
+  pushOverlayHistory('lightbox');
+}
+
+function renderLightboxImage(){
+  const showNav = lightboxImages.length > 1;
+  document.getElementById('lightboxBody').innerHTML = `
+    <div class="lb-img-wrap"><img src="${lightboxImages[lightboxIndex]}" alt=""></div>
+    ${showNav ? `
+      <div class="lightbox-nav prev" onclick="lightboxStep(-1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></div>
+      <div class="lightbox-nav next" onclick="lightboxStep(1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></div>
+    ` : ''}`;
+}
+
+function lightboxStep(delta){
+  lightboxIndex = (lightboxIndex + delta + lightboxImages.length) % lightboxImages.length;
+  renderLightboxImage();
+}
+
+function hideLightbox(){
+  document.getElementById('lightboxOverlay').classList.remove('show');
+  document.getElementById('lightboxBody').innerHTML = '';
+}
+
+function closeLightbox(){
+  hideLightbox();
+  popOverlayHistory('lightbox');
+}
+
+function toggleCartFromModal(){
+  if(!activeModalItemId) return;
+  const id = activeModalItemId;
+  if(state.cart[id]){
+    delete state.cart[id];
+  } else {
+    state.cart[id] = { id, qty:1 };
+    showToast('Added to your order');
+  }
+  db.saveCart(state.cart);
+  renderCatalog();
+  renderHomeFeatured();
+  renderCart();
+  const inCart = !!state.cart[id];
+  document.getElementById('itemModalCartBtn').textContent = inCart ? 'Remove from order' : 'Add to order';
+  const item = CATALOG.find(c => c.id === id);
+  if(item) renderItemModalPreview(item);
+}
+
+function askAboutItemFromModal(){
+  if(!activeModalItemId) return;
+  const item = CATALOG.find(c => c.id === activeModalItemId);
+  closeItemModal();
+  openWhatsAppModal(item ? `Hi! I'd like to know more about "${item.name}": ` : '');
+}
+
+const db = {
+  getCatalog(){ return CATALOG; },
+
+  // Fast, synchronous read used only to paint the UI instantly on load.
+  // The real, cross-device source of truth is Supabase (Postgres); see
+  // initCartFromBackend() below which reconciles shortly after boot.
+  getCartLocal(){
+    try { return JSON.parse(localStorage.getItem('excel_cart') || '{}'); }
+    catch(e){ return {}; }
+  },
+
+  // Writes to both localStorage (instant, offline-safe) and Supabase
+  // (so the cart follows the user across devices/sessions) at once.
+  async saveCart(cart){
+    localStorage.setItem('excel_cart', JSON.stringify(cart));
+    if(window.ExcelBackend){
+      const ok = await window.ExcelBackend.saveCart(cart);
+      if(!ok) console.warn('Cart saved locally only — Supabase sync failed.');
+    }
+  },
+
+  // Waits for Supabase auth, then pulls the cart stored under this user's
+  // uid. Returns null if Supabase is unavailable/unsigned-in, so the caller
+  // knows to just keep using the local copy.
+  async getCartFromBackend(){
+    if(!window.ExcelBackend) return null;
+    return await window.ExcelBackend.getCart();
+  },
+
+  // Checks an entered PIN against the one the admin set for this item, and
+  // unlocks it for the given account only (not every student). Returns
+  // true/false, or null if the check itself failed (e.g. offline).
+  async verifyPin(itemId, pin, userId){
+    if(!window.ExcelBackend) return null;
+    return await window.ExcelBackend.verifyPin(itemId, pin, userId);
+  },
+
+  // ---- Favorites ----------------------------------------------------------
+  // Kept in localStorage only (per device). Keyed by item id -> true.
+  getFavoritesLocal(){
+    try { return JSON.parse(localStorage.getItem('excel_favorites') || '{}'); }
+    catch(e){ return {}; }
+  },
+  saveFavorites(favorites){
+    localStorage.setItem('excel_favorites', JSON.stringify(favorites));
+  },
+
+  // ---- Purchase history -----------------------------------------------
+  // A paid material is added here the moment the correct unlock PIN is
+  // entered for it — that is the signal that payment has been confirmed
+  // and the purchase is real. Kept in localStorage only (per device).
+  // Keyed by item id -> { purchasedAt: ISO string }.
+  getPurchasesLocal(){
+    try { return JSON.parse(localStorage.getItem('excel_purchases') || '{}'); }
+    catch(e){ return {}; }
+  },
+  savePurchases(purchases){
+    localStorage.setItem('excel_purchases', JSON.stringify(purchases));
+  },
+
+  // Live-subscribes to the catalog table the Admin CMS manages. `callback`
+  // receives an array of items (already sorted by "order"), or null if
+  // Supabase has nothing yet.
+  subscribeCatalog(callback){
+    if(!window.ExcelBackend || !window.ExcelBackend.subscribeCatalog) return;
+    window.ExcelBackend.subscribeCatalog(callback);
+  },
+
+  // Fetches the set of material ids the given account has personally paid
+  // to unlock — never other students' unlocks. Returns an empty Set if
+  // logged out, offline, or the account hasn't unlocked anything yet.
+  async getUserUnlocks(userId){
+    if(!window.ExcelBackend || !window.ExcelBackend.getUserUnlocks) return new Set();
+    return await window.ExcelBackend.getUserUnlocks(userId);
+  },
+
+  // Live-subscribes to the shared app_settings row (logo/description/motto)
+  // the Admin CMS's Settings modal manages. `callback` receives {} if
+  // nothing has been set yet, so callers should leave the built-in
+  // defaults already in the markup untouched in that case.
+  subscribeSettings(callback){
+    if(!window.ExcelBackend || !window.ExcelBackend.subscribeSettings) return;
+    window.ExcelBackend.subscribeSettings(callback);
+  },
+
+  // Live-subscribes to the notifications table the Admin CMS's
+  // Notifications tab posts to. `callback` receives an array of rows
+  // (newest first), or [] if there are none yet.
+  subscribeNotifications(callback){
+    if(!window.ExcelBackend || !window.ExcelBackend.subscribeNotifications) return;
+    window.ExcelBackend.subscribeNotifications(callback);
+  },
+
+  // ---- User accounts (sign up / log in / forgot password) -----------------
+  // The logged-in user's profile (no password) is cached locally so the
+  // app knows who's signed in without hitting the network on every load.
+  // "Remember me" decides which storage it lives in: localStorage persists
+  // across app restarts, sessionStorage clears once the tab/app is closed.
+  ACCOUNT_KEY: 'excel_user_session',
+
+  getSession(){
+    try {
+      const raw = localStorage.getItem(this.ACCOUNT_KEY) || sessionStorage.getItem(this.ACCOUNT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e){ return null; }
+  },
+
+  saveSession(user, remember){
+    const str = JSON.stringify(user);
+    if(remember){
+      localStorage.setItem(this.ACCOUNT_KEY, str);
+      sessionStorage.removeItem(this.ACCOUNT_KEY);
+    } else {
+      sessionStorage.setItem(this.ACCOUNT_KEY, str);
+      localStorage.removeItem(this.ACCOUNT_KEY);
+    }
+  },
+
+  clearSession(){
+    localStorage.removeItem(this.ACCOUNT_KEY);
+    sessionStorage.removeItem(this.ACCOUNT_KEY);
+  },
+
+  async signUp(profile){
+    if(!window.ExcelBackend) return { ok:false, error:'offline' };
+    return await window.ExcelBackend.signUp(profile);
+  },
+
+  async logIn(username, password){
+    if(!window.ExcelBackend) return null;
+    return await window.ExcelBackend.logIn(username, password);
+  },
+
+  async verifyResetIdentity(username, phone){
+    if(!window.ExcelBackend) return null;
+    return await window.ExcelBackend.verifyResetIdentity(username, phone);
+  },
+
+  async resetPassword(username, phone, newPassword){
+    if(!window.ExcelBackend) return null;
+    return await window.ExcelBackend.resetPassword(username, phone, newPassword);
+  }
+};
+
+/* =========================================================================
+   APP STATE + RENDERING
+   ========================================================================= */
+// The signed-in user's profile (full_name/username/gender/phone/id), or
+// null when browsing anonymously. Restored instantly from localStorage/
+// sessionStorage on load (see db.getSession) — no network round trip
+// needed just to know whether someone is logged in.
+let currentUser = db.getSession();
+
+let state = {
+  tab: 'home',
+  examLevel: 'all',
+  classLevel: 'all',
+  subject: 'all',
+  category: 'all',
+  priceFilter: 'all', // 'all' | 'free' | 'paid'
+  search: '',
+  format: null,
+  cart: db.getCartLocal(),
+  // The set of material ids the *currently signed-in account* has personally
+  // paid to unlock. Empty when logged out. Fetched fresh on login/signup/
+  // session-restore via db.getUserUnlocks(), and updated in place right
+  // after a successful PIN entry — see refreshMyUnlocks() / attemptUnlock().
+  // This is per-account (follows the account across devices), not
+  // per-device, and never shared with other students.
+  myUnlocks: new Set(),
+  favorites: db.getFavoritesLocal(),
+  purchases: db.getPurchasesLocal(),
+  levelExam: 'ple',
+  levelClass: 'all',
+  levelSubject: 'all',
+  cartTab: 'cart', // 'cart' | 'favorites' | 'purchases'
+  pastPaperBoard: 'all',
+  pastPaperYear: 'all',
+  excelPaperFilter: 'all', // 'all' | 'latest' | 'last'
+};
+
+// A paid item (isFree === false) is locked for an account until *that
+// account* has entered the correct PIN for it. Free items are never locked.
+function isLocked(item){
+  return !item.isFree;
+}
+// True only if the currently signed-in account has personally unlocked
+// this material — never because some other student paid for it.
+function isUnlocked(itemId){
+  return state.myUnlocks.has(itemId);
+}
+
+// Re-fetches the signed-in account's unlocks from Supabase and re-renders
+// everywhere unlock status is shown. Call after login, signup, session
+// restore, and right after a successful PIN entry.
+async function refreshMyUnlocks(){
+  state.myUnlocks = currentUser ? await db.getUserUnlocks(currentUser.id) : new Set();
+  renderCatalog();
+  renderHomeFeatured();
+  renderCart();
+  if(activeModalItemId){
+    const item = CATALOG.find(c => c.id === activeModalItemId);
+    if(item){
+      document.getElementById('itemModalTags').innerHTML = renderTagsHTML(item);
+      renderItemModalPreview(item);
+    }
+  }
+}
+
+// A material only shows the "NEW" badge for this many days after it was
+// first marked new (item.newSince, set automatically by the Admin CMS).
+// After that it quietly becomes a regular ("old") post — no manual
+// un-marking needed. Items marked new before this feature existed have no
+// newSince yet, so they're treated as still-new until the CMS is opened
+// and re-saved (which stamps newSince going forward).
+const NEW_BADGE_DAYS = 7;
+function isEffectivelyNew(item){
+  if(!item.isNew) return false;
+  if(!item.newSince) return true;
+  const ageMs = Date.now() - new Date(item.newSince).getTime();
+  return ageMs < NEW_BADGE_DAYS * 24 * 60 * 60 * 1000;
+}
+
+function iconSvg(key){ return ICONS[key] || ICONS.book; }
+
+function formatPrice(price){
+  const n = Number(price);
+  if(!n) return '';
+  return 'UGX ' + n.toLocaleString('en-UG');
+}
+
+function renderTagsHTML(item){
+  let lead = '';
+  if(item.isFree){
+    lead = '<span class="tag tag-free">Free</span>';
+  } else if(item.price){
+    if(isUnlocked(item.id)){
+      lead = `<span class="tag tag-price tag-unlocked">✓ Unlocked</span>`;
+    } else {
+      lead = `<span class="tag tag-price">🔒 ${formatPrice(item.price)}</span>`;
+    }
+  }
+  const rest = (item.tags || []).map(t=>`<span class="tag">${t}</span>`).join('');
+  const pastPaperTag = item.isPastPaper
+    ? `<span class="tag">📄 ${item.examBoard || ''}${item.examYear ? ' ' + item.examYear : ''}</span>`
+    : '';
+  return lead + pastPaperTag + rest;
+}
+
+function cardHTML(item, opts = {}){
+  const inCart = !!state.cart[item.id];
+  const qty = state.cart[item.id]?.qty || 0;
+  const isFav = !!state.favorites[item.id];
+
+  if(opts.compact){
+    // Compact card (used for "Popular this week"): no +/heart buttons —
+    // a short tap opens the material, a long-press opens an options sheet
+    // (add to cart, favorite, etc.) instead.
+    return `
+    <div class="cat-card"
+         onclick="handleCardTap('${item.id}', event)"
+         onmousedown="startCardLongPress('${item.id}')" onmouseup="cancelCardLongPress()" onmouseleave="cancelCardLongPress()"
+         ontouchstart="startCardLongPress('${item.id}')" ontouchend="cancelCardLongPress()" ontouchcancel="cancelCardLongPress()"
+         oncontextmenu="event.preventDefault(); return false;"
+         style="cursor:pointer;">
+      ${isEffectivelyNew(item) ? '<span class="new-flag">NEW</span>' : ''}
+      <div class="cat-icon">${iconSvg(item.icon)}</div>
+      <div class="cat-body">
+        <p class="name">${item.name}</p>
+        <p class="desc">${item.desc}</p>
+        <div class="cat-tags">${renderTagsHTML(item)}</div>
+      </div>
+    </div>`;
+  }
+
+  return `
+  <div class="cat-card" onclick="openItemModal('${item.id}')" style="cursor:pointer;">
+    ${isEffectivelyNew(item) ? '<span class="new-flag">NEW</span>' : ''}
+    <div class="cat-icon">${iconSvg(item.icon)}</div>
+    <div class="cat-body">
+      <p class="name">${item.name}</p>
+      <p class="desc">${item.desc}</p>
+      <div class="cat-tags">${renderTagsHTML(item)}</div>
+    </div>
+    <div class="card-actions">
+      <button class="fav-btn ${isFav ? 'active' : ''}" aria-label="Toggle favorite" onclick="toggleFavorite('${item.id}', event)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.6-10-9.1C.5 8.4 2.3 5 5.8 5c2 0 3.5 1.1 4.2 2.5C10.7 6.1 12.2 5 14.2 5c3.5 0 5.3 3.4 3.8 6.9C19.5 16.4 12 21 12 21z"></path></svg>
+      </button>
+      <button class="add-btn ${inCart ? 'added' : ''}" onclick="toggleCart('${item.id}', event)">
+        ${inCart ? qty : '+'}
+      </button>
+    </div>
+  </div>`;
+}
+
+function toggleFavorite(itemId, event){
+  if(event) event.stopPropagation();
+  if(state.favorites[itemId]){
+    delete state.favorites[itemId];
+  } else {
+    state.favorites[itemId] = { addedAt: new Date().toISOString() };
+  }
+  db.saveFavorites(state.favorites);
+  renderCatalog();
+  renderHomeFeatured();
+  if(state.tab === 'cart') renderCart();
+  showToast(state.favorites[itemId] ? 'Added to favorites ♥' : 'Removed from favorites');
+}
+
+const HOME_FEATURED_MAX = 4; // "Popular this week" only ever shows this many — the rest is reachable via "See all"
+function renderHomeFeatured(){
+  const featured = CATALOG.filter(c => c.isFeatured);
+  document.getElementById('homeFeatured').innerHTML = featured.slice(0, HOME_FEATURED_MAX).map(item => cardHTML(item, {compact:true})).join('');
+}
+
+/* =========================================================================
+   COMPACT CARD: LONG-PRESS FOR OPTIONS
+   A short tap opens the material as before; a long-press (or press-and-hold)
+   instead opens a small options sheet (add/remove cart, favorite, view
+   details) without leaving the current screen.
+   ========================================================================= */
+const CARD_LONG_PRESS_MS = 500;
+let cardLongPressTimer = null;
+let cardLongPressFiredFor = null; // id whose long-press already fired, to swallow the trailing click
+let cardOptionsItemId = null;
+
+function startCardLongPress(id){
+  cancelCardLongPress();
+  cardLongPressTimer = setTimeout(() => {
+    cardLongPressFiredFor = id;
+    openCardOptions(id);
+  }, CARD_LONG_PRESS_MS);
+}
+
+function cancelCardLongPress(){
+  clearTimeout(cardLongPressTimer);
+  cardLongPressTimer = null;
+}
+
+function handleCardTap(id, event){
+  if(cardLongPressFiredFor === id){
+    cardLongPressFiredFor = null; // this click is just the tail end of the long-press — ignore it
+    return;
+  }
+  openItemModal(id);
+}
+
+function openCardOptions(id){
+  const item = CATALOG.find(c => c.id === id);
+  if(!item) return;
+  cardOptionsItemId = id;
+  document.getElementById('cardOptionsTitle').textContent = item.name;
+  renderCardOptionsList();
+  document.getElementById('cardOptionsOverlay').classList.add('show');
+  pushOverlayHistory('cardOptions');
+}
+
+function renderCardOptionsList(){
+  const item = CATALOG.find(c => c.id === cardOptionsItemId);
+  const list = document.getElementById('cardOptionsList');
+  if(!item){ list.innerHTML = ''; return; }
+  const inCart = !!state.cart[item.id];
+  const isFav = !!state.favorites[item.id];
+
+  list.innerHTML = `
+    <button class="sheet-option" onclick="cardOptionToggleCart()">
+      <span class="ic">${iconSvg('clipboard')}</span>
+      <span>${inCart ? 'Remove from cart' : 'Add to cart'}</span>
+    </button>
+    <button class="sheet-option" onclick="cardOptionToggleFavorite()">
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.6-10-9.1C.5 8.4 2.3 5 5.8 5c2 0 3.5 1.1 4.2 2.5C10.7 6.1 12.2 5 14.2 5c3.5 0 5.3 3.4 3.8 6.9C19.5 16.4 12 21 12 21z"></path></svg></span>
+      <span>${isFav ? 'Remove from favorites' : 'Add to favorites'}</span>
+    </button>
+    <button class="sheet-option" onclick="cardOptionViewDetails()">
+      <span class="ic">${iconSvg('paper')}</span>
+      <span>View details</span>
+    </button>
+  `;
+}
+
+function cardOptionToggleCart(){
+  if(!cardOptionsItemId) return;
+  toggleCart(cardOptionsItemId);
+  closeCardOptions();
+}
+
+function cardOptionToggleFavorite(){
+  if(!cardOptionsItemId) return;
+  toggleFavorite(cardOptionsItemId);
+  closeCardOptions();
+}
+
+function cardOptionViewDetails(){
+  if(!cardOptionsItemId) return;
+  const id = cardOptionsItemId;
+  closeCardOptions();
+  openItemModal(id);
+}
+
+function hideCardOptions(){
+  document.getElementById('cardOptionsOverlay').classList.remove('show');
+  cardOptionsItemId = null;
+}
+
+function closeCardOptions(){
+  hideCardOptions();
+  popOverlayHistory('cardOptions');
+}
+
+/* Dashboard of material types (books, summaries, library, videos, PDF, images).
+   Each gets its own gradient (grad) so the panel reads as a colorful set of
+   categories rather than one repeated navy tile. */
+const TYPE_DASHBOARD = [
+  { id:'book',    name:'Books',      icon:'book',   grad:['#16215C','#3A4EA8'] },
+  { id:'summary', name:'Summaries',  icon:'notes',  grad:['#0E7A5F','#2FBE8F'] },
+  { id:'library', name:'Library',    icon:'stack',  grad:['#5B3B96','#9067D6'] },
+  { id:'video',   name:'Videos',     icon:'video',  grad:['#B3241F','#EA5A4B'] },
+  { id:'pdf',     name:'PDF',        icon:'pdfdoc', grad:['#A3201C','#E3A730'] },
+  { id:'image',   name:'Images',     icon:'image',  grad:['#1D5FA3','#4BB4E6'] },
+  { id:'pastpaper',  name:'Past Papers',  icon:'clipboard', grad:['#7A4A12','#D99A3D'], kind:'pastpapers' },
+  { id:'latestpaper', name:'Latest Papers', icon:'sparkle',  grad:['#8A5A0E','#F2CE72'], kind:'latestpapers' },
+  { id:'excelpaper', name:'Excel Papers', icon:'target',    grad:['#0E4A6E','#2FA8C9'], kind:'excelpapers' },
+];
+function renderTypeDashboard(){
+  document.getElementById('typeGrid').innerHTML = TYPE_DASHBOARD.map((t, i) => {
+    let count, onclick;
+    if(t.kind === 'pastpapers'){
+      count = CATALOG.filter(c => c.isPastPaper).length;
+      onclick = `goToPastPapers()`;
+    } else if(t.kind === 'latestpapers'){
+      count = CATALOG.filter(c => c.isLatestPaper).length;
+      onclick = `goToLatestPapers()`;
+    } else if(t.kind === 'excelpapers'){
+      count = CATALOG.filter(isExcelPaper).length;
+      onclick = `goToExcelPapers()`;
+    } else {
+      count = CATALOG.filter(c => (c.formats||[]).includes(t.id)).length;
+      onclick = `filterByFormat('${t.id}')`;
+    }
+    return `
+    <div class="type-tile" style="--tile-a:${t.grad[0]}; --tile-b:${t.grad[1]}; animation-delay:${i*55}ms;" onclick="${onclick}">
+      <div class="ic">${iconSvg(t.icon)}</div>
+      <p class="nm">${t.name}</p>
+      <p class="cnt">${count} item${count===1?'':'s'}</p>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- Latest Papers (simple flag, reuses the generic "browse by
+   type" results screen — no board/year filtering needed, unlike Past
+   Papers / Excel Papers) ---------- */
+function goToLatestPapers(){
+  const items = CATALOG.filter(c => c.isLatestPaper);
+  document.getElementById('formatTitle').textContent = 'Latest Papers';
+  document.getElementById('formatSubtitle').textContent = `${items.length} item${items.length===1?'':'s'} · all levels & subjects`;
+  document.getElementById('formatResultsGrid').innerHTML = items.length
+    ? items.map(item => cardHTML(item)).join('')
+    : `<div class="empty-state">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
+        <h3>No latest papers yet</h3><p>Check back soon — new papers are added regularly.</p>
+      </div>`;
+  goTo('format');
+  if(window.ExcelBackend) window.ExcelBackend.logEvent('latest_papers', 'open');
+}
+
+/* A past paper counts as an "Excel Paper" when its examination board is our
+   own company, "Excel" (case/spacing-insensitive) — no separate flag needed. */
+function isExcelPaper(item){
+  return !!(item.isPastPaper && item.examBoard && item.examBoard.trim().toLowerCase() === 'excel');
+}
+
+function filterByFormat(type){
+  const t = TYPE_DASHBOARD.find(x => x.id === type);
+  const items = CATALOG.filter(c => (c.formats||[]).includes(type));
+  document.getElementById('formatTitle').textContent = t ? t.name : type;
+  document.getElementById('formatSubtitle').textContent = `${items.length} item${items.length===1?'':'s'} · all levels & subjects`;
+  document.getElementById('formatResultsGrid').innerHTML = items.length
+    ? items.map(item => cardHTML(item)).join('')
+    : `<div class="empty-state">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
+        <h3>No materials yet</h3><p>Nothing in this format yet — check back soon.</p>
+      </div>`;
+  goTo('format');
+}
+
+/* Which catalog items are actually available for the current exam-level
+   and class selection (cascades down to the material dropdown). */
+function materialsAvailableFor(examId, classId){
+  const scope = classId !== 'all' ? [classId] : classesForExam(examId);
+  return CATALOG.filter(item => item.classes.some(c => scope.includes(c)));
+}
+
+function renderChips(){
+  const available = materialsAvailableFor(state.examLevel, state.classLevel);
+  const cats = [{id:'all', name:'All materials'}, ...available.map(c=>({id:c.id, name:c.name}))];
+  const sel = document.getElementById('materialSelect');
+  sel.innerHTML = cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  sel.value = cats.some(c=>c.id===state.category) ? state.category : 'all';
+}
+
+function renderClassChips(){
+  const scoped = classesForExam(state.examLevel);
+  const classes = [{id:'all', name:'All classes'}, ...scoped.map(c=>({id:c, name:c}))];
+  const sel = document.getElementById('classSelect');
+  sel.innerHTML = classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  sel.value = state.classLevel;
+}
+
+function renderSubjectChips(){
+  const scoped = subjectsForExam(state.examLevel);
+  const subjects = [{id:'all', name:'All subjects'}, ...scoped.map(s=>({id:s, name:s}))];
+  const sel = document.getElementById('subjectSelect');
+  sel.innerHTML = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  sel.value = state.subject;
+}
+
+function renderCatalog(){
+  const banner = document.getElementById('formatBanner');
+  if(state.format){
+    const label = (TYPE_DASHBOARD.find(t => t.id === state.format) || {}).name || state.format;
+    banner.style.display = 'flex';
+    banner.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:var(--navy-800); color:#fff; padding:10px 14px; border-radius:12px; font-size:12px; font-weight:600; margin:0 20px 4px;';
+    banner.innerHTML = `<span>Showing: ${label}</span><span style="cursor:pointer; text-decoration:underline;" onclick="clearFormatFilter()">Clear</span>`;
+  } else {
+    banner.style.display = 'none';
+  }
+
+  let items = CATALOG.filter(item => {
+    const exam = EXAM_LEVELS.find(e => e.id === state.examLevel);
+    const examMatch = state.examLevel === 'all' || item.classes.some(c => exam.classes.includes(c));
+    const classMatch = state.classLevel === 'all' || item.classes.includes(state.classLevel);
+    const subjectMatch = state.subject === 'all' || item.subjects.includes(state.subject);
+    const catMatch = state.category === 'all' || item.id === state.category;
+    const searchMatch = !state.search || item.name.toLowerCase().includes(state.search.toLowerCase()) || item.desc.toLowerCase().includes(state.search.toLowerCase());
+    const formatMatch = !state.format || (item.formats||[]).includes(state.format);
+    const priceMatch = state.priceFilter === 'all' || (state.priceFilter === 'free' ? !!item.isFree : !item.isFree);
+    return examMatch && classMatch && subjectMatch && catMatch && searchMatch && formatMatch && priceMatch;
+  });
+  const grid = document.getElementById('catalogGrid');
+  if(items.length === 0){
+    grid.innerHTML = `<div class="empty-state">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
+      <h3>No materials found</h3><p>Try a different search term or filter.</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = items.map(item => cardHTML(item)).join('');
+}
+
+function renderCart(){
+  const rawEntries = Object.values(state.cart);
+
+  // Items can disappear from CATALOG (removed/renamed in the Admin CMS) while
+  // still lingering in a saved cart. Drop those stale entries instead of
+  // crashing on `item.name` below, and persist the cleanup.
+  const entries = [];
+  let hadStale = false;
+  rawEntries.forEach(e=>{
+    if(CATALOG.find(c=>c.id===e.id)){
+      entries.push(e);
+    } else {
+      delete state.cart[e.id];
+      hadStale = true;
+    }
+  });
+  if(hadStale) db.saveCart(state.cart);
+
+  const badge = document.getElementById('cartBadge');
+  const totalQty = entries.reduce((s,e)=>s+e.qty,0);
+  badge.style.display = totalQty > 0 ? 'flex' : 'none';
+  badge.textContent = totalQty;
+
+  const list = document.getElementById('cartList');
+  const summaryWrap = document.getElementById('cartSummaryWrap');
+
+  if(entries.length === 0){
+    list.innerHTML = `<div class="empty-state">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"></path></svg>
+      <h3>Your cart is empty</h3><p>Browse the catalog and add revision items, notes or past papers to build your order.</p>
+    </div>`;
+    summaryWrap.innerHTML = '';
+    return;
+  }
+
+  list.innerHTML = entries.map(e => {
+    const item = CATALOG.find(c=>c.id===e.id);
+    const locked = isLocked(item);
+    const unlocked = isUnlocked(item.id);
+
+    let lockRow = '';
+    if(locked && !unlocked && !currentUser){
+      lockRow = `
+      <div class="cart-pin-row">
+        <p class="pin-lead">🔒 Locked — sign in to enter your PIN and unlock this material.</p>
+        <div class="pin-unlock-row">
+          <button onclick="openLoginModal();">Log in to unlock</button>
+        </div>
+      </div>`;
+    } else if(locked && !unlocked){
+      lockRow = `
+      <div class="cart-pin-row">
+        <p class="pin-lead">🔒 Locked — once we confirm your payment we'll send you a PIN. Enter it here to unlock.</p>
+        <div class="pin-unlock-row">
+          <input type="text" inputmode="numeric" id="cartPinInput-${e.id}" placeholder="Enter PIN" maxlength="8"
+                 onkeydown="if(event.key==='Enter') attemptUnlock('${e.id}','cartPinInput-${e.id}','cartPinError-${e.id}')">
+          <button onclick="attemptUnlock('${e.id}','cartPinInput-${e.id}','cartPinError-${e.id}')">Unlock</button>
+        </div>
+        <p class="pin-error hidden" id="cartPinError-${e.id}"></p>
+      </div>`;
+    } else if(locked && unlocked){
+      lockRow = `
+      <div class="cart-pin-row">
+        <button class="cart-unlocked-note" style="background:none; border:none; cursor:pointer; padding:0;" onclick="openItemModal('${e.id}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"></path></svg>
+          Unlocked — tap to view
+        </button>
+      </div>`;
+    }
+
+    return `
+    <div class="cart-item">
+      <div class="cart-item-row">
+        <div class="cat-icon">${iconSvg(item.icon)}</div>
+        <div class="info">
+          <p class="name">${item.name}</p>
+          <p class="sub">${item.tags.join(' · ')}</p>
+        </div>
+        <div class="qty-controls">
+          <button onclick="changeQty('${e.id}', -1)">−</button>
+          <span class="n">${e.qty}</span>
+          <button onclick="changeQty('${e.id}', 1)">+</button>
+        </div>
+      </div>
+      ${lockRow}
+    </div>`;
+  }).join('');
+
+  const totalItems = entries.reduce((s,e)=>s+e.qty,0);
+  const hasLocked = entries.some(e => isLocked(CATALOG.find(c=>c.id===e.id)) && !isUnlocked(e.id));
+  summaryWrap.innerHTML = `
+    <div class="summary-card">
+      <div class="summary-row"><span>Distinct materials</span><span>${entries.length}</span></div>
+      <div class="summary-row total"><span>Total items</span><span>${totalItems}</span></div>
+      <div class="note-box">
+        💬 Prices vary by level and item — we'll confirm the total cost and delivery details with you over WhatsApp.
+        ${hasLocked ? ' Once we confirm payment for a locked item, we\'ll send you a PIN — enter it right here in your order to unlock it.' : ''}
+      </div>
+    </div>
+    <button class="order-btn" onclick="openWhatsAppModal()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 01-12.4 7.6L3 20l1-5.4A8.5 8.5 0 1121 11.5z"></path></svg>
+      Order via WhatsApp
+    </button>
+  `;
+}
+
+function setCartTab(tab){
+  state.cartTab = tab;
+  document.querySelectorAll('.cart-subnav-btn').forEach(b => b.classList.toggle('active', b.dataset.cartTab === tab));
+  document.querySelectorAll('.cart-tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'cartPanel-'+tab));
+  if(tab === 'cart') renderCart();
+  else if(tab === 'favorites') renderFavoritesList();
+  else if(tab === 'purchases') renderPurchasesList();
+}
+
+/* Shared row renderer for the Favorites and Purchase History lists — both
+   just show a material with a remove button, differing only in the
+   sub-label and empty-state copy. */
+function listRowHTML(item, subLabel, removeFn){
+  return `
+  <div class="list-item">
+    <div class="cat-icon" onclick="openItemModal('${item.id}')">${iconSvg(item.icon)}</div>
+    <div class="info" onclick="openItemModal('${item.id}')">
+      <p class="name">${item.name}</p>
+      <p class="sub">${subLabel}</p>
+    </div>
+    <button class="remove-btn" aria-label="Remove" onclick="${removeFn}('${item.id}', event)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+    </button>
+  </div>`;
+}
+
+function renderFavoritesList(){
+  const wrap = document.getElementById('favoritesList');
+  if(!wrap) return;
+  const ids = Object.keys(state.favorites);
+  const items = ids.map(id => CATALOG.find(c=>c.id===id)).filter(Boolean);
+  // Drop favorites whose material no longer exists in the catalog.
+  if(items.length !== ids.length){
+    const validIds = new Set(items.map(i=>i.id));
+    Object.keys(state.favorites).forEach(id => { if(!validIds.has(id)) delete state.favorites[id]; });
+    db.saveFavorites(state.favorites);
+  }
+  if(!items.length){
+    wrap.innerHTML = `<div class="empty-state">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7.5-4.6-10-9.1C.5 8.4 2.3 5 5.8 5c2 0 3.5 1.1 4.2 2.5C10.7 6.1 12.2 5 14.2 5c3.5 0 5.3 3.4 3.8 6.9C19.5 16.4 12 21 12 21z"></path></svg>
+      <h3>No favorites yet</h3><p>Tap the heart on any material to save it here.</p>
+    </div>`;
+    return;
+  }
+  wrap.innerHTML = items.map(item => listRowHTML(item, item.tags.join(' · '), 'removeFavorite')).join('');
+}
+
+function removeFavorite(itemId, event){
+  if(event) event.stopPropagation();
+  delete state.favorites[itemId];
+  db.saveFavorites(state.favorites);
+  renderFavoritesList();
+  renderCatalog();
+  renderHomeFeatured();
+  showToast('Removed from favorites');
+}
+
+function renderPurchasesList(){
+  const wrap = document.getElementById('purchasesList');
+  if(!wrap) return;
+  const ids = Object.keys(state.purchases);
+  const items = ids.map(id => ({ item: CATALOG.find(c=>c.id===id), purchasedAt: state.purchases[id].purchasedAt }))
+                    .filter(x => x.item);
+  if(items.length !== ids.length){
+    const validIds = new Set(items.map(x=>x.item.id));
+    Object.keys(state.purchases).forEach(id => { if(!validIds.has(id)) delete state.purchases[id]; });
+    db.savePurchases(state.purchases);
+  }
+  if(!items.length){
+    wrap.innerHTML = `<div class="empty-state">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 6L9 17l-5-5"></path></svg>
+      <h3>No purchases yet</h3><p>Once you unlock a paid material with the correct PIN, it will appear here.</p>
+    </div>`;
+    return;
+  }
+  wrap.innerHTML = items
+    .sort((a,b) => (b.purchasedAt||'').localeCompare(a.purchasedAt||''))
+    .map(x => listRowHTML(x.item, 'Purchased ' + formatNotifDate(x.purchasedAt), 'removePurchase'))
+    .join('');
+}
+
+function removePurchase(itemId, event){
+  if(event) event.stopPropagation();
+  delete state.purchases[itemId];
+  db.savePurchases(state.purchases);
+  renderPurchasesList();
+  showToast('Removed from purchase history');
+}
+
+/* =========================================================================
+   OVERLAY HISTORY STACK
+   Lets the hardware/gesture back button close whichever modal, dialog or
+   fullscreen overlay is currently open — one at a time, most-recent
+   first — instead of immediately switching tabs or exiting the app.
+   Every open*Modal()/openLightbox*() call pushes a history entry tagged
+   with its overlay id via pushOverlayHistory(); every close*() call pops
+   it back off via popOverlayHistory(), which also steps the browser's
+   history back so a later hardware back-press doesn't land on a stale,
+   already-closed entry.
+   ========================================================================= */
+/* Maps each overlay id to its pure "hide" function (no history side
+   effects) — used by the popstate handler once a back-navigation has
+   already consumed the corresponding history entry. */
+const OVERLAY_HIDE_FNS = {
+  wa: () => hideWhatsAppModal(),
+  fac: () => hideFacilitationModal(),
+  item: () => hideItemModal(),
+  notif: () => hideNotificationsModal(),
+  lightbox: () => hideLightbox(),
+  cardOptions: () => hideCardOptions(),
+  signup: () => hideSignupModal(),
+  login: () => hideLoginModal(),
+  forgot: () => hideForgotModal(),
+};
+
+let overlayStack = [];
+let suppressPopCount = 0; // counts popstate events we triggered ourselves via history.back()
+
+function pushOverlayHistory(id){
+  overlayStack.push(id);
+  history.pushState({ overlay:id, tab: state.tab }, '', location.hash || ('#'+state.tab));
+}
+
+// Call from inside a close*() function after it has already hidden the
+// overlay. Consumes the matching history entry if it's still the current
+// top one, so the in-app history and the browser history stay in sync
+// whether the overlay was closed by tapping a button or by the back button.
+function popOverlayHistory(id){
+  const idx = overlayStack.lastIndexOf(id);
+  if(idx === -1) return;
+  overlayStack.splice(idx, 1);
+  if(history.state && history.state.overlay === id){
+    suppressPopCount++;
+    history.back();
+  }
+}
+
+/* Makes the hardware/gesture back button act like an in-app back button:
+   it first closes any open modal/overlay, then steps back through
+   previously visited tabs, then closes/exits the app once the in-app
+   history is empty. */
+function initBackButton(){
+  if(!history.state){
+    history.replaceState({tab:'home'}, '', '#home');
+  }
+  window.addEventListener('popstate', (e)=>{
+    if(suppressPopCount > 0){ suppressPopCount--; return; }
+    if(overlayStack.length){
+      const id = overlayStack.pop();
+      const hideFn = OVERLAY_HIDE_FNS[id];
+      if(hideFn) hideFn();
+      return;
+    }
+    const tab = (e.state && e.state.tab) || 'home';
+    goTo(tab, {fromPop:true});
+  });
+}
+
+/* =========================================================================
+   ACTIONS
+   ========================================================================= */
+function goTo(tab, opts={}){
+  const prevTab = state.tab;
+  state.tab = tab;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.getElementById('views').scrollTo({top:0, behavior:'instant'});
+  if(tab==='cart') setCartTab(state.cartTab || 'cart');
+
+  // Push a history entry so the device/browser back button steps back
+  // through in-app screens first, and only exits once there's nothing left.
+  if(!opts.fromPop && prevTab !== tab){
+    history.pushState({tab}, '', '#'+tab);
+  }
+}
+
+/* If the currently selected material category is no longer available
+   after narrowing by exam level / class, fall back to "All". */
+function syncCategoryAvailability(){
+  if(state.category === 'all') return;
+  const available = materialsAvailableFor(state.examLevel, state.classLevel).map(i => i.id);
+  if(!available.includes(state.category)) state.category = 'all';
+}
+
+function setExamLevel(examId){
+  state.examLevel = examId;
+  state.classLevel = 'all';
+  state.subject = 'all';
+  document.getElementById('examLevelSelect').value = examId;
+  syncCategoryAvailability();
+  renderClassChips();
+  renderSubjectChips();
+  renderChips();
+  renderCatalog();
+}
+
+function setClassLevel(cls){
+  state.classLevel = cls;
+  syncCategoryAvailability();
+  renderChips();
+  renderCatalog();
+  if(cls !== 'all' && window.ExcelBackend) window.ExcelBackend.logEvent('class', cls);
+}
+
+function setSubject(subj){
+  state.subject = subj;
+  renderCatalog();
+  if(subj !== 'all' && window.ExcelBackend) window.ExcelBackend.logEvent('subject', subj);
+}
+
+function setCategory(cat){
+  state.category = cat;
+  renderCatalog();
+}
+
+function setPriceFilter(val){
+  state.priceFilter = val;
+  document.querySelectorAll('#priceChipRow .chip').forEach(c => c.classList.toggle('active', c.dataset.price === val));
+  renderCatalog();
+  if(window.ExcelBackend) window.ExcelBackend.logEvent('price_filter', val);
+}
+
+/* ---------- Independent per-level section (home "Browse by class level") ----------
+   Shows ONLY the materials that belong to the tapped exam level — its own
+   class + subject dropdowns narrow within that level alone, it never
+   touches or shows the full catalog's filters. */
+function goToExam(examId){
+  state.levelExam = examId;
+  state.levelClass = 'all';
+  state.levelSubject = 'all';
+  const exam = EXAM_LEVELS.find(e => e.id === examId);
+  document.getElementById('levelTitle').textContent = exam.name;
+  document.getElementById('levelSubtitle').textContent = `${exam.full} · ${exam.classes[0]} – ${exam.classes[exam.classes.length-1]}`;
+  renderLevelFilters();
+  renderLevelResults();
+  goTo('level');
+  if(window.ExcelBackend) window.ExcelBackend.logEvent('exam_level', examId);
+}
+
+function renderLevelFilters(){
+  const examId = state.levelExam;
+  const scopedClasses = classesForExam(examId);
+  const classes = [{id:'all', name:'All classes'}, ...scopedClasses.map(c=>({id:c, name:c}))];
+  const classSel = document.getElementById('levelClassSelect');
+  classSel.innerHTML = classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  classSel.value = state.levelClass;
+
+  const scopedSubjects = subjectsForExam(examId);
+  const subjects = [{id:'all', name:'All subjects'}, ...scopedSubjects.map(s=>({id:s, name:s}))];
+  const subjSel = document.getElementById('levelSubjectSelect');
+  subjSel.innerHTML = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  subjSel.value = state.levelSubject;
+}
+
+function renderLevelResults(){
+  const examId = state.levelExam;
+  const scopedClasses = state.levelClass !== 'all' ? [state.levelClass] : classesForExam(examId);
+  const items = CATALOG.filter(item =>
+    item.classes.some(c => scopedClasses.includes(c)) &&
+    (state.levelSubject === 'all' || item.subjects.includes(state.levelSubject))
+  );
+  document.getElementById('levelResultsGrid').innerHTML = items.length
+    ? items.map(item => cardHTML(item)).join('')
+    : `<div class="empty-state">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
+        <h3>No materials found</h3><p>Try a different class or subject.</p>
+      </div>`;
+}
+
+function setLevelClass(cls){
+  state.levelClass = cls;
+  renderLevelResults();
+  if(window.ExcelBackend) window.ExcelBackend.logEvent('class', cls);
+}
+
+function setLevelSubject(subj){
+  state.levelSubject = subj;
+  renderLevelResults();
+  if(subj !== 'all' && window.ExcelBackend) window.ExcelBackend.logEvent('subject', subj);
+}
+
+/* ---------- Past Papers (browse by examination board, then year) ---------- */
+function pastPaperBoards(){
+  const seen = new Map();
+  CATALOG.filter(c => c.isPastPaper && c.examBoard).forEach(c => {
+    const key = c.examBoard.trim().toLowerCase();
+    if(!seen.has(key)) seen.set(key, c.examBoard.trim());
+  });
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}
+
+function pastPaperYears(board){
+  const years = new Set();
+  CATALOG.filter(c => c.isPastPaper && c.examYear && (board === 'all' || (c.examBoard||'').trim().toLowerCase() === board.toLowerCase()))
+    .forEach(c => years.add(c.examYear));
+  return [...years].sort((a, b) => b - a); // newest first
+}
+
+function goToPastPapers(){
+  state.pastPaperBoard = 'all';
+  state.pastPaperYear = 'all';
+  renderPastPaperFilters();
+  renderPastPapersResults();
+  goTo('pastpapers');
+  if(window.ExcelBackend) window.ExcelBackend.logEvent('past_papers', 'open');
+}
+
+function renderPastPaperFilters(){
+  const boards = pastPaperBoards();
+  const boardSel = document.getElementById('pastPaperBoardSelect');
+  boardSel.innerHTML = ['<option value="all">All examination boards</option>']
+    .concat(boards.map(b => `<option value="${b}">${b}</option>`)).join('');
+  boardSel.value = (state.pastPaperBoard !== 'all' && boards.some(b => b.toLowerCase() === state.pastPaperBoard.toLowerCase()))
+    ? state.pastPaperBoard
+    : 'all';
+
+  const years = pastPaperYears(state.pastPaperBoard);
+  const yearSel = document.getElementById('pastPaperYearSelect');
+  yearSel.innerHTML = ['<option value="all">All years</option>']
+    .concat(years.map(y => `<option value="${y}">${y}</option>`)).join('');
+  yearSel.value = years.includes(Number(state.pastPaperYear)) ? state.pastPaperYear : 'all';
+}
+
+function renderPastPapersResults(){
+  const items = CATALOG.filter(c =>
+    c.isPastPaper &&
+    (state.pastPaperBoard === 'all' || (c.examBoard||'').trim().toLowerCase() === state.pastPaperBoard.toLowerCase()) &&
+    (state.pastPaperYear === 'all' || c.examYear === Number(state.pastPaperYear))
+  );
+  document.getElementById('pastPapersSubtitle').textContent = `${items.length} item${items.length===1?'':'s'}`;
+  document.getElementById('pastPapersGrid').innerHTML = items.length
+    ? items.map(item => cardHTML(item)).join('')
+    : `<div class="empty-state">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
+        <h3>No past papers found</h3><p>Try a different board or year.</p>
+      </div>`;
+}
+
+function setPastPaperBoard(board){
+  state.pastPaperBoard = board;
+  state.pastPaperYear = 'all'; // years are scoped to the selected board, so reset
+  renderPastPaperFilters();
+  renderPastPapersResults();
+  if(window.ExcelBackend) window.ExcelBackend.logEvent('past_papers_board', board);
+}
+
+function setPastPaperYear(year){
+  state.pastPaperYear = year;
+  renderPastPapersResults();
+  if(window.ExcelBackend) window.ExcelBackend.logEvent('past_papers_year', year);
+}
+
+/* ---------- Excel Papers (our own company only — Latest / Last papers) ---------- */
+function goToExcelPapers(){
+  state.excelPaperFilter = 'all';
+  document.querySelectorAll('#excelPaperChipRow .chip').forEach(c => c.classList.toggle('active', c.dataset.excelFilter === 'all'));
+  renderExcelPapersResults();
+  goTo('excelpapers');
+  if(window.ExcelBackend) window.ExcelBackend.logEvent('excel_papers', 'open');
+}
+
+function renderExcelPapersResults(){
+  const excelItems = CATALOG.filter(isExcelPaper);
+  const latestYear = excelItems.reduce((max, c) => Math.max(max, c.examYear || 0), 0);
+
+  let items = excelItems;
+  if(state.excelPaperFilter === 'latest') items = excelItems.filter(c => c.examYear === latestYear);
+  if(state.excelPaperFilter === 'last') items = excelItems.filter(c => c.examYear !== latestYear);
+
+  document.getElementById('excelPapersGrid').innerHTML = items.length
+    ? items.map(item => cardHTML(item)).join('')
+    : `<div class="empty-state">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4-4"></path></svg>
+        <h3>No Excel papers yet</h3><p>Check back soon — new papers are added regularly.</p>
+      </div>`;
+}
+
+function setExcelPaperFilter(val){
+  state.excelPaperFilter = val;
+  document.querySelectorAll('#excelPaperChipRow .chip').forEach(c => c.classList.toggle('active', c.dataset.excelFilter === val));
+  renderExcelPapersResults();
+  if(window.ExcelBackend) window.ExcelBackend.logEvent('excel_papers_filter', val);
+}
+
+function onSearch(val){
+  state.search = val;
+  if(state.tab !== 'catalog') goTo('catalog');
+  renderCatalog();
+}
+
+function toggleCart(id, evt){
+  if(evt) evt.stopPropagation();
+  if(state.cart[id]){
+    delete state.cart[id];
+  } else {
+    state.cart[id] = { id, qty:1 };
+    showToast('Added to your order');
+  }
+  db.saveCart(state.cart);
+  renderCatalog();
+  renderHomeFeatured();
+  renderCart();
+}
+
+function changeQty(id, delta){
+  if(!state.cart[id]) return;
+  state.cart[id].qty += delta;
+  if(state.cart[id].qty <= 0) delete state.cart[id];
+  db.saveCart(state.cart);
+  renderCart();
+  renderCatalog();
+  renderHomeFeatured();
+}
+
+// Default WhatsApp number (international format, no "+" or spaces) — kept
+// in sync with whatever's set in the Admin CMS → Settings → Contact.
+let WA_NUMBER = '256788737517';
+
+/* WhatsApp now opens an in-app modal first, so the person can write their
+   own inquiry before anything is auto-filled into the WhatsApp chat. */
+function openWhatsAppModal(prefill = ''){
+  const overlay = document.getElementById('waModalOverlay');
+  const input = document.getElementById('waMessageInput');
+  input.value = prefill;
+  const hasCart = Object.keys(state.cart).length > 0;
+  const cartNote = document.getElementById('waCartNote');
+  cartNote.style.display = hasCart ? 'flex' : 'none';
+  document.getElementById('waIncludeCart').checked = hasCart;
+  overlay.classList.add('show');
+  pushOverlayHistory('wa');
+  setTimeout(()=> input.focus(), 250);
+}
+
+function hideWhatsAppModal(){
+  document.getElementById('waModalOverlay').classList.remove('show');
+}
+
+function closeWhatsAppModal(){
+  hideWhatsAppModal();
+  popOverlayHistory('wa');
+}
+
+function sendWhatsAppMessage(){
+  const typed = document.getElementById('waMessageInput').value.trim();
+  const includeCart = document.getElementById('waIncludeCart').checked;
+  let msg = typed || "Hello Excel Examination Services! I'd like to enquire about your study materials.";
+
+  if(includeCart){
+    const entries = Object.values(state.cart);
+    if(entries.length){
+      msg += '\n\nMy order:';
+      entries.forEach(e=>{
+        const item = CATALOG.find(c=>c.id===e.id);
+        if(item) msg += `\n• ${item.name} (x${e.qty})`;
+      });
+      msg += '\n\nPlease confirm price and availability.';
+    }
+  }
+
+  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+  closeWhatsAppModal();
+}
+
+/* =========================================================================
+   ACCOUNT (sign up / log in / forgot password / account management)
+   ========================================================================= */
+
+// Renders the "My Account" card in Settings: either a logged-out prompt to
+// sign up / log in, or the signed-in user's profile with a log-out button.
+function renderAccountSection(){
+  const el = document.getElementById('accountSection');
+  if(!el) return;
+  if(currentUser){
+    const initial = (currentUser.full_name || currentUser.username || '?').trim().charAt(0).toUpperCase();
+    el.innerHTML = `
+      <div class="account-card">
+        <div class="account-profile-row">
+          <div class="account-avatar">${escapeHtml(initial)}</div>
+          <div class="txt">
+            <p class="name">${escapeHtml(currentUser.full_name || currentUser.username)}</p>
+            <p class="meta">@${escapeHtml(currentUser.username)}${currentUser.phone ? ' · ' + escapeHtml(currentUser.phone) : ''}</p>
+          </div>
+        </div>
+        <button class="account-logout-btn" onclick="logOutUser()">Log out</button>
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="account-card logged-out">
+        <p>Sign up or log in to keep your cart, favorites and unlocked materials safe across devices.</p>
+        <div class="row">
+          <button class="account-signin-btn" onclick="openLoginModal()">Log in</button>
+          <button class="account-signup-btn" onclick="openSignupModal()">Sign up</button>
+        </div>
+      </div>`;
+  }
+}
+
+function clearAuthError(id){
+  const el = document.getElementById(id);
+  el.textContent = '';
+  el.classList.remove('show');
+}
+function setAuthError(id, message){
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.classList.add('show');
+}
+
+/* ---- Sign up ---- */
+function openSignupModal(){
+  document.getElementById('suFullName').value = '';
+  document.getElementById('suUsername').value = '';
+  document.getElementById('suGender').value = '';
+  document.getElementById('suPhone').value = '';
+  document.getElementById('suPassword').value = '';
+  document.getElementById('suPasswordConfirm').value = '';
+  clearAuthError('signupError');
+  document.getElementById('signupModalOverlay').classList.add('show');
+  pushOverlayHistory('signup');
+}
+function hideSignupModal(){
+  document.getElementById('signupModalOverlay').classList.remove('show');
+}
+function closeSignupModal(){
+  hideSignupModal();
+  popOverlayHistory('signup');
+}
+async function submitSignup(){
+  const fullName = document.getElementById('suFullName').value.trim();
+  const username = document.getElementById('suUsername').value.trim();
+  const gender = document.getElementById('suGender').value;
+  const phone = document.getElementById('suPhone').value.trim();
+  const password = document.getElementById('suPassword').value;
+  const passwordConfirm = document.getElementById('suPasswordConfirm').value;
+  clearAuthError('signupError');
+
+  if(!fullName || !username || !phone || !password){
+    setAuthError('signupError', 'Please fill in your full name, username, telephone number and password.');
+    return;
+  }
+  if(/\s/.test(username)){
+    setAuthError('signupError', 'Username cannot contain spaces.');
+    return;
+  }
+  if(password.length < 4){
+    setAuthError('signupError', 'Password must be at least 4 characters.');
+    return;
+  }
+  if(password !== passwordConfirm){
+    setAuthError('signupError', 'Passwords do not match.');
+    return;
+  }
+
+  const btn = document.getElementById('signupSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Creating account…';
+  try {
+    const result = await db.signUp({ fullName, username, gender, phone, password });
+    if(!result){
+      setAuthError('signupError', 'Something went wrong. Please try again.');
+      return;
+    }
+    if(!result.ok){
+      if(result.error === 'username_taken'){
+        setAuthError('signupError', 'That username is already taken — please choose another.');
+      } else if(result.error === 'offline'){
+        setAuthError('signupError', 'No connection right now — please try again.');
+      } else {
+        setAuthError('signupError', 'Could not create your account: ' + (result.error || 'unknown error'));
+      }
+      return;
+    }
+    currentUser = result.user;
+    db.saveSession(currentUser, true); // remembered by default right after signing up
+    renderAccountSection();
+    refreshMyUnlocks();
+    closeSignupModal();
+    showToast(`Welcome, ${currentUser.full_name || currentUser.username}!`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Create account';
+  }
+}
+
+/* ---- Log in ---- */
+function openLoginModal(){
+  document.getElementById('liUsername').value = '';
+  document.getElementById('liPassword').value = '';
+  document.getElementById('liRemember').checked = true;
+  clearAuthError('loginError');
+  document.getElementById('loginModalOverlay').classList.add('show');
+  pushOverlayHistory('login');
+}
+function hideLoginModal(){
+  document.getElementById('loginModalOverlay').classList.remove('show');
+}
+function closeLoginModal(){
+  hideLoginModal();
+  popOverlayHistory('login');
+}
+async function submitLogin(){
+  const username = document.getElementById('liUsername').value.trim();
+  const password = document.getElementById('liPassword').value;
+  const remember = document.getElementById('liRemember').checked;
+  clearAuthError('loginError');
+
+  if(!username || !password){
+    setAuthError('loginError', 'Please enter your username and password.');
+    return;
+  }
+
+  const btn = document.getElementById('loginSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Logging in…';
+  try {
+    const user = await db.logIn(username, password);
+    if(!user){
+      setAuthError('loginError', 'Incorrect username or password.');
+      return;
+    }
+    currentUser = user;
+    db.saveSession(currentUser, remember);
+    renderAccountSection();
+    refreshMyUnlocks();
+    closeLoginModal();
+    showToast(`Welcome back, ${currentUser.full_name || currentUser.username}!`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Log in';
+  }
+}
+
+function logOutUser(){
+  currentUser = null;
+  db.clearSession();
+  renderAccountSection();
+  refreshMyUnlocks();
+  hideItemModal();
+  showToast('Logged out');
+}
+
+/* ---- Forgot password ---- */
+let resetIdentity = null; // { username, phone } once step 1 is verified
+
+function openForgotModal(){
+  resetIdentity = null;
+  document.getElementById('fpUsername').value = '';
+  document.getElementById('fpPhone').value = '';
+  document.getElementById('fpNewPassword').value = '';
+  document.getElementById('fpNewPasswordConfirm').value = '';
+  clearAuthError('forgotStep1Error');
+  clearAuthError('forgotStep2Error');
+  document.getElementById('forgotStep1').classList.remove('hidden');
+  document.getElementById('forgotStep2').classList.add('hidden');
+  document.getElementById('forgotModalOverlay').classList.add('show');
+  pushOverlayHistory('forgot');
+}
+function hideForgotModal(){
+  document.getElementById('forgotModalOverlay').classList.remove('show');
+}
+function closeForgotModal(){
+  hideForgotModal();
+  popOverlayHistory('forgot');
+}
+async function submitForgotStep1(){
+  const username = document.getElementById('fpUsername').value.trim();
+  const phone = document.getElementById('fpPhone').value.trim();
+  clearAuthError('forgotStep1Error');
+
+  if(!username || !phone){
+    setAuthError('forgotStep1Error', 'Please enter both your username and telephone number.');
+    return;
+  }
+
+  const btn = document.getElementById('forgotStep1Btn');
+  btn.disabled = true;
+  btn.textContent = 'Checking…';
+  try {
+    const ok = await db.verifyResetIdentity(username, phone);
+    if(ok === null){
+      setAuthError('forgotStep1Error', 'No connection right now — please try again.');
+      return;
+    }
+    if(!ok){
+      setAuthError('forgotStep1Error', "We couldn't find an account with that username and telephone number.");
+      return;
+    }
+    resetIdentity = { username, phone };
+    document.getElementById('forgotStep1').classList.add('hidden');
+    document.getElementById('forgotStep2').classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Continue';
+  }
+}
+async function submitForgotStep2(){
+  const newPassword = document.getElementById('fpNewPassword').value;
+  const newPasswordConfirm = document.getElementById('fpNewPasswordConfirm').value;
+  clearAuthError('forgotStep2Error');
+
+  if(!resetIdentity){
+    setAuthError('forgotStep2Error', 'Please verify your identity again.');
+    return;
+  }
+  if(newPassword.length < 4){
+    setAuthError('forgotStep2Error', 'Password must be at least 4 characters.');
+    return;
+  }
+  if(newPassword !== newPasswordConfirm){
+    setAuthError('forgotStep2Error', 'Passwords do not match.');
+    return;
+  }
+
+  const btn = document.getElementById('forgotStep2Btn');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  try {
+    const ok = await db.resetPassword(resetIdentity.username, resetIdentity.phone, newPassword);
+    if(ok === null){
+      setAuthError('forgotStep2Error', 'No connection right now — please try again.');
+      return;
+    }
+    if(!ok){
+      setAuthError('forgotStep2Error', 'Could not reset your password — please start over.');
+      return;
+    }
+    closeForgotModal();
+    showToast('Password updated — you can log in now.');
+    openLoginModal();
+    document.getElementById('liUsername').value = resetIdentity.username;
+    resetIdentity = null;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save new password';
+  }
+}
+
+let toastTimer;
+function showToast(text){
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[c]));
+}
+
+/* =========================================================================
+   NOTIFICATIONS INBOX
+   Posted from the Admin CMS's Notifications tab into the shared
+   `notifications` table, live-subscribed here via db.subscribeNotifications.
+   "Unread" is tracked purely on-device (localStorage), by remembering the
+   created_at timestamp of the newest notification the person has already
+   opened the inbox for — nothing about read state is sent back to Supabase.
+   ========================================================================= */
+let NOTIFICATIONS = [];
+const NOTIF_LAST_SEEN_KEY = 'excel_notif_last_seen';
+
+function getLastSeenNotifTime(){
+  return localStorage.getItem(NOTIF_LAST_SEEN_KEY) || '';
+}
+
+function formatNotifDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-GB', { day:'numeric', month:'short' }) + ' · ' +
+         d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+}
+
+function updateNotifBellDot(){
+  const dot = document.getElementById('notifBellDot');
+  if(!dot) return;
+  const lastSeen = getLastSeenNotifTime();
+  const hasUnread = NOTIFICATIONS.some(n => n.created_at && n.created_at > lastSeen);
+  dot.classList.toggle('hidden', !hasUnread);
+}
+
+function applyNotificationsUpdate(rows){
+  NOTIFICATIONS = rows || [];
+  updateNotifBellDot();
+  // Keep an already-open inbox live too, in case a new one arrives while
+  // the person is looking at it.
+  const overlay = document.getElementById('notifModalOverlay');
+  if(overlay && overlay.classList.contains('show')) renderNotificationsList();
+}
+
+function renderNotificationsList(){
+  const list = document.getElementById('notifList');
+  const empty = document.getElementById('notifEmptyState');
+  if(!list || !empty) return;
+
+  if(!NOTIFICATIONS.length){
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  list.innerHTML = NOTIFICATIONS.map(n => `
+    <div class="notif-row">
+      <div class="notif-ic">🔔</div>
+      <div class="notif-body">
+        <p class="notif-title">${escapeHtml(n.title || 'Untitled')}</p>
+        ${n.body ? `<p class="notif-text">${escapeHtml(n.body)}</p>` : ''}
+        <p class="notif-date">${formatNotifDate(n.created_at)}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openNotificationsModal(){
+  renderNotificationsList();
+  document.getElementById('notifModalOverlay').classList.add('show');
+  pushOverlayHistory('notif');
+  // Opening the inbox marks everything currently in it as "seen" — the
+  // newest item's timestamp becomes the new bar for what counts as unread.
+  if(NOTIFICATIONS.length){
+    const newest = NOTIFICATIONS.reduce((max, n) => (n.created_at && n.created_at > max) ? n.created_at : max, '');
+    if(newest) localStorage.setItem(NOTIF_LAST_SEEN_KEY, newest);
+  }
+  updateNotifBellDot();
+}
+
+function hideNotificationsModal(){
+  document.getElementById('notifModalOverlay').classList.remove('show');
+}
+
+function closeNotificationsModal(){
+  hideNotificationsModal();
+  popOverlayHistory('notif');
+}
+
+/* =========================================================================
+   SETTINGS: share, about
+   ========================================================================= */
+function shareApp(){
+  const shareText = 'Check out Excel Examination Services for quality PLE, UCE & UACE revision materials and past papers!';
+  const shareUrl = 'https://www.appcreator24.com/app4113018-o0yzci';
+  if(navigator.share){
+    navigator.share({ title:'Excel Examination Services', text:shareText, url:shareUrl }).catch(()=>{});
+  } else {
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`, '_blank');
+  }
+}
+
+function toggleAboutPanel(){
+  const panel = document.getElementById('aboutPanel');
+  const chev = document.getElementById('aboutChev');
+  const isOpen = panel.style.display === 'block';
+  panel.style.display = isOpen ? 'none' : 'block';
+  chev.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(90deg)';
+}
+
+/* Once Supabase auth resolves, reconcile the locally-rendered cart with
+   whatever is stored under this user's uid in Postgres. This keeps first
+   paint instant (from localStorage) while still picking up a cart the
+   person built on another device/session. If Supabase has no cart yet for
+   this uid, push the local one up so it's backed up. */
+async function initCartFromBackend(){
+  const remote = await db.getCartFromBackend();
+  if(remote === null) return; // Supabase unavailable — stick with local cart
+
+  if(Object.keys(remote).length === 0 && Object.keys(state.cart).length > 0){
+    // Nothing saved remotely yet, but we have a local cart — sync it up.
+    db.saveCart(state.cart);
+    return;
+  }
+
+  state.cart = remote;
+  localStorage.setItem('excel_cart', JSON.stringify(remote));
+  renderCatalog();
+  renderHomeFeatured();
+  renderCart();
+}
+
+/* Called whenever the catalog table changes in Supabase (including the
+   very first load). If the CMS hasn't published anything yet, the
+   catalog simply stays empty — there is no bundled fallback content. */
+function applyCatalogUpdate(items){
+  CATALOG = items && items.length ? items : DEFAULT_CATALOG.slice();
+  syncCategoryAvailability();
+  renderHomeFeatured();
+  renderTypeDashboard();
+  renderChips();
+  renderClassChips();
+  renderSubjectChips();
+  renderCatalog();
+  renderCart();
+  renderFavoritesList();
+  renderPurchasesList();
+}
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+renderHomeFeatured();
+renderTypeDashboard();
+renderFacilitation();
+renderChips();
+renderClassChips();
+renderSubjectChips();
+renderCatalog();
+renderCart();
+initBackButton();
+renderAccountSection();
+
+// window.ExcelBackend is defined by a type="module" script, which always
+// executes after this classic script has already run — so it may not
+// exist yet at this exact line. Start immediately if it's already there,
+// otherwise wait for the ready event it dispatches once it is (without
+// this guard, cart sync and live catalog updates would silently never start).
+// Logs one "visit" analytics event per device per calendar day, so the
+// Admin CMS's "daily visits" stat reflects unique visitors rather than
+// counting the same person's every page reload/re-open.
+function maybeLogVisit(){
+  if(!window.ExcelBackend) return;
+  const today = new Date().toISOString().slice(0,10);
+  const lastVisit = localStorage.getItem('excel_last_visit_date');
+  if(lastVisit !== today){
+    window.ExcelBackend.logVisit();
+    localStorage.setItem('excel_last_visit_date', today);
+  }
+}
+
+/* Applies the shared branding (logo/description/motto) set from the Admin
+   CMS's Settings modal, wherever it appears in this app. Falls back to the
+   built-in defaults already in the markup when nothing has been set yet. */
+function applyBranding(settings){
+  const logoUrl = settings.logo_url;
+  if(logoUrl){
+    const logoHtml = `<img src="${logoUrl}" alt="Logo">`;
+    const topbarMark = document.getElementById('brandMarkTopbar');
+    const settingsMark = document.getElementById('brandMarkSettings');
+    if(topbarMark) topbarMark.innerHTML = logoHtml;
+    if(settingsMark) settingsMark.innerHTML = logoHtml;
+  }
+  if(settings.motto){
+    const mottoEl = document.getElementById('appMottoText');
+    if(mottoEl) mottoEl.textContent = settings.motto;
+  }
+  if(settings.description){
+    const descEl = document.getElementById('appDescriptionText');
+    if(descEl) descEl.textContent = settings.description;
+  }
+  if(settings.whatsapp_number){
+    WA_NUMBER = settings.whatsapp_number.replace(/[^0-9]/g, '');
+    const displayEl = document.getElementById('waNumberDisplay');
+    if(displayEl) displayEl.textContent = settings.whatsapp_number;
+  }
+  if(settings.support_email){
+    const row = document.getElementById('supportEmailRow');
+    const textEl = document.getElementById('supportEmailText');
+    if(row && textEl){
+      textEl.textContent = settings.support_email;
+      row.href = `mailto:${settings.support_email}`;
+      row.classList.remove('hidden');
+    }
+  }
+}
+
+function startBackendSync(){
+  initCartFromBackend();
+  db.subscribeCatalog(applyCatalogUpdate);
+  db.subscribeSettings(applyBranding);
+  db.subscribeNotifications(applyNotificationsUpdate);
+  // If a session was already restored from localStorage/sessionStorage
+  // (see currentUser = db.getSession() above), pull that account's own
+  // unlocks now so a returning, already-signed-in student sees their
+  // previously-unlocked materials without having to log out and back in.
+  if(currentUser) refreshMyUnlocks();
+  maybeLogVisit();
+}
+if(window.ExcelBackend){
+  startBackendSync();
+} else {
+  window.addEventListener('excel-backend-ready', startBackendSync);
+}
+</script>
+</body>
+</html>
